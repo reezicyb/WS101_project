@@ -1,0 +1,7 @@
+# Exclude live database configuration with credentials
+config/db.php
+
+# System files
+.DS_Store
+Thumbs.db
+.vscode/
