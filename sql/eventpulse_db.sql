@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 07, 2026 at 07:56 AM
+-- Generation Time: Nov 10, 2026 at 08:47 AM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.5.12
 
@@ -59,7 +59,7 @@ CREATE TABLE `payment` (
   `ticket_type_id` int(11) NOT NULL,
   `payment_date` timestamp NULL DEFAULT current_timestamp(),
   `payment_method` varchar(50) NOT NULL,
-  `payment_status` enum('completed','failed','refunded') DEFAULT 'completed'
+  `payment_status` enum('pending','completed','failed','cancelled') NOT NULL DEFAULT 'pending'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -67,8 +67,11 @@ CREATE TABLE `payment` (
 --
 
 INSERT INTO `payment` (`payment_id`, `registration_id`, `ticket_type_id`, `payment_date`, `payment_method`, `payment_status`) VALUES
-(1, 1, 3, '2026-11-07 05:44:59', 'GCash / E-Wallet', 'completed'),
-(2, 2, 5, '2026-11-07 05:45:52', 'FREE_CLAIM', 'completed');
+(1, 1, 3, '2026-11-07 05:44:59', 'GCash', 'completed'),
+(2, 2, 5, '2026-11-07 05:45:52', 'Free Claim', 'cancelled'),
+(3, 3, 5, '2026-11-10 07:23:24', 'Free Claim', 'completed'),
+(4, 4, 4, '2026-11-10 07:23:36', 'PayPal', 'completed'),
+(5, 5, 5, '2026-11-10 07:41:26', 'Free Claim', 'completed');
 
 -- --------------------------------------------------------
 
@@ -91,7 +94,10 @@ CREATE TABLE `registration` (
 
 INSERT INTO `registration` (`registration_id`, `user_id`, `ticket_type_id`, `registration_date`, `status`, `total_amount`) VALUES
 (1, 2, 3, '2026-11-07 05:44:59', 'confirmed', 750.00),
-(2, 2, 5, '2026-11-07 05:45:52', 'confirmed', 0.00);
+(2, 2, 5, '2026-11-07 05:45:52', 'cancelled', 0.00),
+(3, 3, 5, '2026-11-10 07:23:24', 'confirmed', 0.00),
+(4, 3, 4, '2026-11-10 07:23:36', 'confirmed', 2500.00),
+(5, 2, 5, '2026-11-10 07:41:26', 'confirmed', 0.00);
 
 -- --------------------------------------------------------
 
@@ -116,8 +122,8 @@ INSERT INTO `ticket_type` (`ticket_type_id`, `event_id`, `name`, `price`, `total
 (1, 1, 'General Admission', 29.99, 300, 300),
 (2, 1, 'VIP Pass', 99.99, 20, 20),
 (3, 2, 'General Admission', 750.00, 4000, 3999),
-(4, 2, 'VIP Access', 2500.00, 1000, 1000),
-(5, 3, 'Student Delegate', 0.00, 2500, 2499),
+(4, 2, 'VIP Access', 2500.00, 1000, 999),
+(5, 3, 'Student Delegate', 0.00, 2500, 2498),
 (6, 3, 'Professional Delegate', 1200.00, 1500, 1500);
 
 -- --------------------------------------------------------
@@ -142,9 +148,9 @@ CREATE TABLE `user` (
 --
 
 INSERT INTO `user` (`user_id`, `first_name`, `last_name`, `email`, `password_hash`, `phone_number`, `role`, `create_at`) VALUES
-(1, 'System', 'Admin', 'admin@eventpulse.com', '$2y$12$V9X8qL9q5Z3xYw1vU8tU7eK0FjH1g2F3d4S5a6Z7x8C9v0B1n2M3K', '0000000000', 'admin', '2026-11-07 01:09:57'),
-(2, 'Jeo', 'Long', 'JeoLong0@gmail.com', '$2y$12$kgFEsGIdjvudLdsTy5YfyuXmMjH1Aq77KAwhwMZlcG4NBIc4Z3Xq.', '12345678900', 'user', '2026-11-07 01:16:26');
-(3, 'Mar Neil', 'Jardenico', 'Marneil123@gmail.com', '$2y$12$YthpjH3XyQwVnOZ4VRTeVukKcj98Z2wb.R.ed.Dtw8V...', '09172897654', 'user', '2026-11-10 14:54:33');
+(1, 'Admin', 'Admin', 'admin@eventpulse.com', '$2y$12$V9X8qL9q5Z3xYw1vU8tU7eK0FjH1g2F3d4S5a6Z7x8C9v0B1n2M3K', '0000000000', 'admin', '2026-11-07 01:09:57'),
+(2, 'Jeo', 'Long', 'JeoLong0@gmail.com', '$2y$12$kgFEsGIdjvudLdsTy5YfyuXmMjH1Aq77KAwhwMZlcG4NBIc4Z3Xq.', '12345678900', 'user', '2026-11-07 01:16:26'),
+(3, 'Mar Neil', 'Jardenico', 'Marneil123@gmail.com', '$2y$12$YthpjH3XyQwVnOZ4VRTeVukKcj98Z2wb.R.ed.Dtw8VkdU2WboN.u', '09172897654', 'user', '2026-11-10 06:54:33');
 
 -- --------------------------------------------------------
 
@@ -233,13 +239,13 @@ ALTER TABLE `event`
 -- AUTO_INCREMENT for table `payment`
 --
 ALTER TABLE `payment`
-  MODIFY `payment_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `payment_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `registration`
 --
 ALTER TABLE `registration`
-  MODIFY `registration_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `registration_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `ticket_type`
@@ -251,7 +257,7 @@ ALTER TABLE `ticket_type`
 -- AUTO_INCREMENT for table `user`
 --
 ALTER TABLE `user`
-  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `venue`
