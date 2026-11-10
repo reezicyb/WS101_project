@@ -142,8 +142,9 @@ CREATE TABLE `user` (
 --
 
 INSERT INTO `user` (`user_id`, `first_name`, `last_name`, `email`, `password_hash`, `phone_number`, `role`, `create_at`) VALUES
-(1, 'System', 'Admin', 'admin@eventpulse.com', 'admin123', '0000000000', 'admin', '2026-11-07 01:09:57'),
+(1, 'System', 'Admin', 'admin@eventpulse.com', '$2y$12$V9X8qL9q5Z3xYw1vU8tU7eK0FjH1g2F3d4S5a6Z7x8C9v0B1n2M3K', '0000000000', 'admin', '2026-11-07 01:09:57'),
 (2, 'Jeo', 'Long', 'JeoLong0@gmail.com', '$2y$12$kgFEsGIdjvudLdsTy5YfyuXmMjH1Aq77KAwhwMZlcG4NBIc4Z3Xq.', '12345678900', 'user', '2026-11-07 01:16:26');
+(3, 'Mar Neil', 'Jardenico', 'Marneil123@gmail.com', '$2y$12$YthpjH3XyQwVnOZ4VRTeVukKcj98Z2wb.R.ed.Dtw8V...', '09172897654', 'user', '2026-11-10 14:54:33');
 
 -- --------------------------------------------------------
 

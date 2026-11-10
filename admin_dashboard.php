@@ -91,12 +91,12 @@ $events_result = $conn->query("SELECT e.event_id, e.title, e.date_time, e.is_arc
                                 <td style="padding: 12px 16px; text-align: center; white-space: nowrap;">
                                     <a href="edit_event.php?event_id=<?php echo $e['event_id']; ?>" 
                                        style="display: inline-block; background: #d97706; color: #ffffff; padding: 5px 10px; border-radius: 4px; text-decoration: none; font-size: 0.8rem; font-weight: 500; margin-right: 4px;">
-                                       Edit
+                                        Edit
                                     </a>
                                     <a href="delete_event.php?event_id=<?php echo $e['event_id']; ?>" 
                                        onclick="return confirm('Are you sure you want to delete this event?');" 
                                        style="display: inline-block; background: #dc2626; color: #ffffff; padding: 5px 10px; border-radius: 4px; text-decoration: none; font-size: 0.8rem; font-weight: 500;">
-                                       Delete
+                                        Delete
                                     </a>
                                 </td>
                             </tr>
@@ -132,9 +132,9 @@ $events_result = $conn->query("SELECT e.event_id, e.title, e.date_time, e.is_arc
                                 <td style="padding: 12px 16px; color: #334155; font-size: 0.9rem;"><?php echo htmlspecialchars($u['email']); ?></td>
                                 <td style="padding: 12px 16px;">
                                     <?php if ($u['role'] === 'admin'): ?>
-                                        <span style="display: inline-block; padding: 2px 7px; font-size: 0.75rem; font-weight: 600; border-radius: 4px; background: #e0e7ff; color: #3730a3;">ADMIN</span>
+                                        <span class="badge-role badge-admin">Admin</span>
                                     <?php else: ?>
-                                        <span style="display: inline-block; padding: 2px 7px; font-size: 0.75rem; font-weight: 600; border-radius: 4px; background: #f1f5f9; color: #475569;">USER</span>
+                                        <span class="badge-role badge-user">User</span>
                                     <?php endif; ?>
                                 </td>
                                 <td style="padding: 12px 16px; color: #64748b; font-size: 0.85rem;"><?php echo date('M d, Y', strtotime($u['create_at'])); ?></td>

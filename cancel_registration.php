@@ -15,12 +15,17 @@ if (isset($_SESSION['user_id']) && isset($_GET['registration_id'])) {
     if ($reg) {
         $ticket_type_id = $reg['ticket_type_id'];
 
-        // UPDATE registration status to cancelled
+        // 1. UPDATE registration status to cancelled
         $update = $conn->prepare("UPDATE registration SET status = 'cancelled' WHERE registration_id = ?");
         $update->bind_param("i", $registration_id);
         $update->execute();
 
-        // RESTORE available ticket quantity
+        // 2. UPDATE payment status to cancelled in payment table
+        $update_payment = $conn->prepare("UPDATE payment SET payment_status = 'cancelled' WHERE registration_id = ?");
+        $update_payment->bind_param("i", $registration_id);
+        $update_payment->execute();
+
+        // 3. RESTORE available ticket quantity
         $restore = $conn->prepare("UPDATE ticket_type SET available_quantity = available_quantity + 1 WHERE ticket_type_id = ?");
         $restore->bind_param("i", $ticket_type_id);
         $restore->execute();

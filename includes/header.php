@@ -166,11 +166,75 @@ if (session_status() === PHP_SESSION_NONE) {
             font-size: 0.9rem;
             transition: border-color 0.2s, box-shadow 0.2s;
             outline: none;
+            box-sizing: border-box;
         }
 
         .form-control-input:focus {
             border-color: #2563eb;
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Password Field Wrapper & Toggle Button */
+        .password-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .password-wrapper .form-control-input {
+            padding-right: 60px;
+        }
+
+        .btn-toggle-pwd {
+            position: absolute;
+            right: 8px;
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: color 0.15s, background 0.15s;
+        }
+
+        .btn-toggle-pwd:hover {
+            color: #0f172a;
+            background: #f1f5f9;
+        }
+
+        /* Modern Professional 3D Role Badges */
+        .badge-role {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3.5px 10px;
+            font-size: 0.70rem;
+            font-weight: 800;
+            border-radius: 9999px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-left: 8px;
+            vertical-align: middle;
+            user-select: none;
+        }
+
+        .badge-admin {
+            background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+            color: #ffffff;
+            border: 1px solid #f87171;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 2px 4px rgba(185, 28, 28, 0.4);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .badge-user {
+            background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+            color: #ffffff;
+            border: 1px solid #34d399;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 2px 4px rgba(4, 120, 87, 0.4);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
         }
     </style>
 </head>
@@ -192,8 +256,17 @@ if (session_status() === PHP_SESSION_NONE) {
                 <?php endif; ?>
 
                 <span style="color: #64748b; font-size: 0.9rem; margin: 0 4px;">|</span>
-                <span style="color: #cbd5e1; font-size: 0.85rem; font-weight: 500;">Hi, <?php echo htmlspecialchars($_SESSION['first_name']); ?></span>
-                <a href="logout.php" style="color: #f87171; text-decoration: none; font-size: 0.85rem; font-weight: 600; margin-left: 4px;">Logout</a>
+                <span style="color: #cbd5e1; font-size: 0.85rem; font-weight: 500;">
+                    Hi, <?php echo htmlspecialchars($_SESSION['first_name']); ?>
+                    <?php if (isset($_SESSION['role'])): ?>
+                        <?php if ($_SESSION['role'] === 'admin'): ?>
+                            <span class="badge-role badge-admin">Admin</span>
+                        <?php else: ?>
+                            <span class="badge-role badge-user">User</span>
+                        <?php endif; ?>
+                    <?php endif; ?>
+                </span>
+                <a href="logout.php" style="color: #f87171; text-decoration: none; font-size: 0.85rem; font-weight: 600; margin-left: 6px;">Logout</a>
             <?php else: ?>
                 <!-- Buttons Trigger Modals -->
                 <a href="#" onclick="openModal('loginModal')" class="btn-login">Login</a>
@@ -212,11 +285,14 @@ if (session_status() === PHP_SESSION_NONE) {
             <form method="POST" action="login.php">
                 <div style="margin-bottom: 16px;">
                     <label style="display: block; margin-bottom: 6px; font-weight: 600; color: #334155; font-size: 0.85rem;">Email Address</label>
-                    <input type="email" name="email" required placeholder="jeffbata@example.com" class="form-control-input">
+                    <input type="email" name="email" required placeholder="admin@eventpulse.com" class="form-control-input">
                 </div>
                 <div style="margin-bottom: 20px;">
                     <label style="display: block; margin-bottom: 6px; font-weight: 600; color: #334155; font-size: 0.85rem;">Password</label>
-                    <input type="password" name="password" required placeholder="••••••••" class="form-control-input">
+                    <div class="password-wrapper">
+                        <input type="password" name="password" id="login_password" required placeholder="••••••••" class="form-control-input">
+                        <button type="button" class="btn-toggle-pwd" onclick="togglePassword('login_password', this)">Show</button>
+                    </div>
                 </div>
                 <button type="submit" style="width: 100%; background: #2563eb; color: #ffffff; border: none; padding: 11px; border-radius: 6px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: background 0.2s;">Sign In</button>
             </form>
@@ -235,11 +311,11 @@ if (session_status() === PHP_SESSION_NONE) {
             <form method="POST" action="register_user.php">
                 <div style="margin-bottom: 12px;">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #334155; font-size: 0.85rem;">First Name</label>
-                    <input type="text" name="first_name" required placeholder="Jeff" class="form-control-input">
+                    <input type="text" name="first_name" required minlength="2" pattern="^[A-Za-z]+(\s[A-Za-z]+)*$" title="Please enter a valid name with letters only (spaces allowed between names)." placeholder="Jeff" class="form-control-input">
                 </div>
                 <div style="margin-bottom: 12px;">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #334155; font-size: 0.85rem;">Last Name</label>
-                    <input type="text" name="last_name" required placeholder="Bata" class="form-control-input">
+                    <input type="text" name="last_name" required minlength="2" pattern="^[A-Za-z]+(\s[A-Za-z]+)*$" title="Please enter a valid name with letters only (spaces allowed between names)." placeholder="Bata" class="form-control-input">
                 </div>
                 <div style="margin-bottom: 12px;">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #334155; font-size: 0.85rem;">Email Address</label>
@@ -247,11 +323,14 @@ if (session_status() === PHP_SESSION_NONE) {
                 </div>
                 <div style="margin-bottom: 12px;">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #334155; font-size: 0.85rem;">Password</label>
-                    <input type="password" name="password" required placeholder="••••••••" class="form-control-input">
+                    <div class="password-wrapper">
+                        <input type="password" name="password" id="signup_password" required minlength="8" pattern="^(?=.*[A-Za-z])(?=.*\d).{8,}$" title="Password must be at least 8 characters long and contain both letters and numbers." placeholder="••••••••" class="form-control-input">
+                        <button type="button" class="btn-toggle-pwd" onclick="togglePassword('signup_password', this)">Show</button>
+                    </div>
                 </div>
                 <div style="margin-bottom: 18px;">
                     <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #334155; font-size: 0.85rem;">Phone Number</label>
-                    <input type="text" name="phone_number" placeholder="09123456789" class="form-control-input">
+                    <input type="tel" name="phone_number" required pattern="^09\d{9}$" title="Please enter a valid 11-digit PH mobile number starting with 09 (e.g., 09123456789)." placeholder="09123456789" class="form-control-input">
                 </div>
                 <button type="submit" style="width: 100%; background: #2563eb; color: #ffffff; border: none; padding: 11px; border-radius: 6px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: background 0.2s;">Create Account</button>
             </form>
@@ -272,6 +351,17 @@ if (session_status() === PHP_SESSION_NONE) {
         function switchModal(closeId, openId) {
             closeModal(closeId);
             openModal(openId);
+        }
+
+        function togglePassword(inputId, btn) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                btn.textContent = 'Hide';
+            } else {
+                input.type = 'password';
+                btn.textContent = 'Show';
+            }
         }
 
         // Close modal if user clicks backdrop

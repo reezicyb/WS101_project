@@ -67,7 +67,16 @@ $result = $stmt->get_result();
                                 <?php echo ($row['total_amount'] == 0) ? 'FREE' : '₱' . number_format($row['total_amount'], 2); ?>
                             </td>
                             <td style="padding: 16px 18px; color: #475569; font-size: 0.85rem;">
-                                <?php echo htmlspecialchars($row['payment_method'] ?? 'FREE_CLAIM'); ?>
+                                <?php 
+                                    $method = $row['payment_method'] ?? 'Free Claim';
+                                    if ($method === 'FREE_CLAIM') {
+                                        echo 'Free Claim';
+                                    } elseif (strpos($method, 'GCash') !== false) {
+                                        echo 'GCash';
+                                    } else {
+                                        echo htmlspecialchars($method);
+                                    }
+                                ?>
                             </td>
                             <td style="padding: 16px 18px;">
                                 <?php if (strtolower($row['status']) === 'confirmed'): ?>
@@ -85,7 +94,7 @@ $result = $stmt->get_result();
                                     <a href="cancel_registration.php?registration_id=<?php echo $row['registration_id']; ?>" 
                                        onclick="return confirm('Are you sure you want to cancel this registration?');" 
                                        style="display: inline-block; background: #ef4444; color: #ffffff; padding: 6px 14px; border-radius: 5px; text-decoration: none; font-size: 0.8rem; font-weight: 600; transition: background 0.2s;" onmouseover="this.style.background='#dc2626'" onmouseout="this.style.background='#ef4444'">
-                                       Cancel Booking
+                                        Cancel Booking
                                     </a>
                                 <?php else: ?>
                                     <span style="color: #94a3b8; font-size: 0.85rem; font-weight: 500;">N/A</span>

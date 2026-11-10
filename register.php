@@ -55,7 +55,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($ticket_data && $ticket_data['available_quantity'] > 0) {
         $total_amount = floatval($ticket_data['price']);
-        $payment_method = ($total_amount == 0) ? 'FREE_CLAIM' : $_POST['payment_method'];
+        
+        // Standardized to 'Free Claim' and clean payment values
+        if ($total_amount == 0) {
+            $payment_method = 'Free Claim';
+        } else {
+            $raw_method = $_POST['payment_method'] ?? 'GCash';
+            $payment_method = (strpos($raw_method, 'GCash') !== false) ? 'GCash' : $raw_method;
+        }
 
         // Insert Registration Record
         $reg_stmt = $conn->prepare("INSERT INTO registration (user_id, ticket_type_id, status, total_amount) VALUES (?, ?, 'confirmed', ?)");
@@ -117,7 +124,7 @@ include 'includes/header.php';
         <div style="margin-bottom: 22px;" id="payment_method_box">
             <label style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 6px;">Payment Method:</label>
             <select name="payment_method" style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.9rem;">
-                <option value="GCash / E-Wallet">GCash / E-Wallet</option>
+                <option value="GCash">GCash</option>
                 <option value="Credit Card">Credit Card</option>
                 <option value="PayPal">PayPal</option>
             </select>
