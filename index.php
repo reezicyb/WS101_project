@@ -14,131 +14,60 @@ $query = "SELECT e.*, v.name AS venue_name, v.address
 $result = $conn->query($query);
 ?>
 
-<div class="container" style="max-width: 1100px; margin: 40px auto; padding: 0 20px;">
+<!-- MAIN HERO & EVENT DISCOVERY CONTAINER -->
+<div class="relative overflow-hidden bg-slate-950 text-slate-100 min-h-screen pb-20">
     
-    <!-- PAGE HEADER & COUNTER -->
-    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 30px; border-bottom: 1px solid #e2e8f0; padding-bottom: 20px;">
-        <div>
-            <h2 style="color: #0f172a; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.02em; margin-top: 14px;">Upcoming Events</h2>
-            <p style="color: #64748b; font-size: 0.9rem; margin-top: 4px;">Discover academic conferences, workshops, and campus seminars.</p>
-        </div>
-        <div>
-            <span style="background: #f1f5f9; color: #475569; padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">
-                Available Events: <?php echo $result ? $result->num_rows : 0; ?>
-            </span>
-        </div>
-    </div>
+    <!-- BACKGROUND AMBIENT GLOW EFFECTS -->
+    <div class="absolute top-0 left-1/4 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute top-1/3 right-1/4 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
 
-    <!-- EVENT GRID -->
-    <div class="event-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px;">
-        <?php if ($result && $result->num_rows > 0): ?>
-            <?php while($row = $result->fetch_assoc()): ?>
-                <?php
-                    $event_id = $row['event_id'];
-                    $t_query = $conn->query("SELECT MIN(price) AS min_price, MAX(price) AS max_price, SUM(available_quantity) AS total_avail FROM ticket_type WHERE event_id = $event_id");
-                    $t_data = $t_query->fetch_assoc();
-                    
-                    $min_p = floatval($t_data['min_price'] ?? 0);
-                    $max_p = floatval($t_data['max_price'] ?? 0);
-                    $total_avail = intval($t_data['total_avail'] ?? 0);
-                ?>
-                <div class="card" style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03), 0 2px 4px -1px rgba(0, 0, 0, 0.02); transition: transform 0.2s ease, box-shadow 0.2s ease; margin-bottom: 14px;">
-                    
-                    <div>
-                        <!-- PRICE & AVAILABILITY BADGES -->
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
-                            <div>
-                                <?php if ($min_p == 0 && $max_p == 0): ?>
-                                    <span style="display: inline-block; padding: 3px 9px; font-size: 0.725rem; font-weight: 700; border-radius: 12px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">FREE</span>
-                                <?php elseif ($min_p == 0): ?>
-                                    <span style="display: inline-block; padding: 3px 9px; font-size: 0.725rem; font-weight: 700; border-radius: 12px; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;">FREE - ₱<?php echo number_format($max_p, 2); ?></span>
-                                <?php elseif ($min_p == $max_p): ?>
-                                    <span style="display: inline-block; padding: 3px 9px; font-size: 0.725rem; font-weight: 700; border-radius: 12px; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1;">₱<?php echo number_format($min_p, 2); ?></span>
-                                <?php else: ?>
-                                    <span style="display: inline-block; padding: 3px 9px; font-size: 0.725rem; font-weight: 700; border-radius: 12px; background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1;">₱<?php echo number_format($min_p, 2); ?> - ₱<?php echo number_format($max_p, 2); ?></span>
-                                <?php endif; ?>
-                            </div>
-
-                            <span style="color: #64748b; font-size: 0.8rem; font-weight: 500;">
-                                <?php echo number_format($total_avail); ?> seats left
-                            </span>
-                        </div>
-
-                        <!-- TITLE & DESCRIPTION -->
-                        <h3 style="color: #0f172a; font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; line-height: 1.3;"><?php echo htmlspecialchars($row['title']); ?></h3>
-                        <p style="color: #475569; font-size: 0.875rem; line-height: 1.5; margin-bottom: 20px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
-                            <?php echo htmlspecialchars($row['description']); ?>
-                        </p>
-                    </div>
-
-                    <div>
-                        <!-- VENUE & SCHEDULE INFO -->
-                        <div style="border-top: 1px solid #f1f5f9; padding-top: 14px; margin-bottom: 18px; font-size: 0.85rem; color: #334155;">
-                            <div style="margin-bottom: 6px;">
-                                <strong style="color: #475569;">Date & Time:</strong> 
-                                <span style="color: #0f172a; font-weight: 500;"><?php echo date('M d, Y • h:i A', strtotime($row['date_time'])); ?></span>
-                            </div>
-                            <div>
-                                <strong style="color: #475569;">Venue:</strong> 
-                                <span><?php echo htmlspecialchars($row['venue_name']); ?></span>
-                            </div>
-                        </div>
-
-                        <!-- BOOKING BUTTON WITH AUTHENTICATION CHECK -->
-                        <?php if (isset($_SESSION['user_id'])): ?>
-                            <a href="register.php?event_id=<?php echo $row['event_id']; ?>" 
-                               style="display: block; text-align: center; background: #2563eb; color: #ffffff; padding: 10px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.875rem; transition: background 0.2s ease;" 
-                               onmouseover="this.style.background='#1d4ed8'" 
-                               onmouseout="this.style.background='#2563eb'">
-                               Book Tickets
-                            </a>
-                        <?php else: ?>
-                            <button type="button" 
-                                    onclick="triggerLoginModal()" 
-                                    style="display: block; width: 100%; text-align: center; background: #2563eb; color: #ffffff; border: none; padding: 10px; border-radius: 6px; font-weight: 600; font-size: 0.875rem; cursor: pointer; transition: background 0.2s ease;" 
-                                    onmouseover="this.style.background='#1d4ed8'" 
-                                    onmouseout="this.style.background='#2563eb'">
-                               Book Tickets
-                            </button>
-                        <?php endif; ?>
-                    </div>
-
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 relative z-10">
+        
+        <!-- HERO BANNER SECTION -->
+        <div class="mb-14 text-center sm:text-left flex flex-col sm:flex-row justify-between items-start sm:items-end pb-8 border-b border-slate-800/80 gap-6">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-bold uppercase tracking-widest mb-3">
+                    <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                    Live Academic & Tech Events
                 </div>
-            <?php endwhile; ?>
-        <?php else: ?>
-            <div style="grid-column: 1 / -1; padding: 50px 20px; text-align: center; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px;">
-                <p style="color: #64748b; font-size: 0.95rem;">No upcoming events available at this time. Check back later!</p>
+                <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
+                    Discover & Reserve <br class="hidden sm:inline"/>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-400">
+                        Upcoming Experiences
+                    </span>
+                </h1>
+                <p class="text-sm sm:text-base text-slate-400 mt-2 max-w-2xl font-normal">
+                    Secure your seats for university symposiums, industry summits, and workshops with instant ticket confirmation.
+                </p>
             </div>
-        <?php endif; ?>
+
+            <div class="flex items-center gap-3 bg-slate-900/90 border border-slate-800 p-3 rounded-2xl shadow-xl">
+                <div class="w-10 h-10 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30 flex items-center justify-center font-black text-lg">
+                    <?php echo $result ? $result->num_rows : 0; ?>
+                </div>
+                <div class="text-left pr-2">
+                    <span class="block text-xs font-bold text-white uppercase tracking-wider">Active Events</span>
+                    <span class="block text-[10px] text-slate-400 font-medium">Ready for Booking</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- EVENT CARDS GRID -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <?php if ($result && $result->num_rows > 0): ?>
+                <?php while($row = $result->fetch_assoc()): ?>
+                    <?php include 'includes/event_card.php'; ?>
+                <?php endwhile; ?>
+            <?php else: ?>
+                <div class="col-span-full p-16 text-center bg-slate-900/50 border border-slate-800 rounded-2xl">
+                    <p class="text-slate-400 font-semibold text-sm">No upcoming events scheduled at this time.</p>
+                </div>
+            <?php endif; ?>
+        </div>
+
     </div>
 </div>
 
-<script>
-function triggerLoginModal() {
-    // 1. Try invoking existing global JS functions if present in header
-    if (typeof openLoginModal === "function") {
-        openLoginModal();
-        return;
-    }
-    if (typeof toggleLoginModal === "function") {
-        toggleLoginModal();
-        return;
-    }
-
-    // 2. Direct DOM Modal Search
-    var modal = document.getElementById('loginModal') 
-             || document.getElementById('login-modal') 
-             || document.querySelector('.modal') 
-             || document.querySelector('.login-modal');
-
-    if (modal) {
-        modal.style.display = 'flex';
-        modal.classList.add('show', 'active');
-    } else {
-        // Fallback: Redirect to trigger show_login flag
-        window.location.href = 'index.php?show_login=1';
-    }
-}
-</script>
+<script src="assets/js/main.js"></script>
 
 <?php include 'includes/footer.php'; ?>

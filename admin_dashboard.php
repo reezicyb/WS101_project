@@ -1,7 +1,11 @@
 <?php
 include 'config/db.php';
-include 'includes/header.php';
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+// Access Control Guard
 if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
     header("Location: index.php");
     exit;
@@ -16,133 +20,145 @@ $total_events = $conn->query("SELECT COUNT(*) AS total FROM event")->fetch_assoc
 $total_registrations = $conn->query("SELECT COUNT(*) AS total FROM registration")->fetch_assoc()['total'];
 $total_revenue = $conn->query("SELECT SUM(total_amount) AS total FROM registration WHERE status='confirmed'")->fetch_assoc()['total'];
 
-// List Queries
-$users_result = $conn->query("SELECT user_id, first_name, last_name, email, role, create_at FROM user ORDER BY create_at DESC");
+// List Query for Events
 $events_result = $conn->query("SELECT e.event_id, e.title, e.date_time, e.is_archived, u.first_name, u.last_name, v.name AS venue_name 
                                FROM event e 
                                JOIN user u ON e.organizer_id = u.user_id 
                                JOIN venue v ON e.venue_id = v.venue_id 
                                ORDER BY e.date_time DESC");
+
+include 'includes/header.php';
 ?>
 
-<div class="container" style="max-width: 1100px; margin: 30px auto; padding: 25px; background: #ffffff; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
-    
-    <div style="margin-bottom: 25px; border-bottom: 1px solid #e2e8f0; padding-bottom: 15px;">
-        <h2 style="color: #0f172a; font-size: 1.6rem;">Admin Control Center</h2>
-        <p style="color: #64748b; font-size: 0.95rem; margin-top: 5px;">System-wide overview, user analytics, and event moderation panel.</p>
-    </div>
+<div class="flex min-h-[calc(100vh-80px)] bg-slate-950 text-slate-100 relative overflow-hidden">
 
-    <!-- METRICS GRID -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 35px;">
-        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #2563eb; border-radius: 6px; padding: 18px;">
-            <p style="color: #64748b; font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Total Users</p>
-            <p style="font-size: 1.8rem; font-weight: 700; color: #0f172a; margin-top: 5px;"><?php echo number_format($total_users); ?></p>
+    <!-- AMBIENT BACKGROUND GLOWS -->
+    <div class="absolute top-0 left-1/4 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+    <!-- REUSABLE ADMIN SIDEBAR -->
+    <?php include 'includes/admin_sidebar.php'; ?>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 p-6 sm:p-10 max-w-7xl mx-auto relative z-10 w-full overflow-x-hidden">
+        
+        <!-- DASHBOARD HEADER & CREATE EVENT BUTTON -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-6 mb-8 border-b border-slate-800/80 gap-4">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-bold uppercase tracking-widest mb-2">
+                    <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                    Management Portal
+                </div>
+                <h1 class="text-3xl font-black text-white tracking-tight">Admin Control Center</h1>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">System-wide statistics, event moderation, and database control.</p>
+            </div>
+            <div>
+                <a href="create_event.php" class="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-500 hover:to-sky-500 text-white font-black px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-blue-600/25 transition-all duration-200 transform hover:-translate-y-0.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                    <span>Create Event</span>
+                </a>
+            </div>
         </div>
 
-        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #059669; border-radius: 6px; padding: 18px;">
-            <p style="color: #64748b; font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Total Events</p>
-            <p style="font-size: 1.8rem; font-weight: 700; color: #0f172a; margin-top: 5px;"><?php echo number_format($total_events); ?></p>
+        <!-- METRICS GRID -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+            
+            <!-- TOTAL USERS CARD -->
+            <div class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-5 shadow-xl shadow-black/40 backdrop-blur-xl relative overflow-hidden group hover:border-blue-500/40 transition-all duration-300">
+                <div class="absolute top-0 left-0 w-1.5 h-full bg-blue-500"></div>
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Users</p>
+                <p class="text-3xl font-black text-white mt-2 font-mono tracking-tight"><?php echo number_format($total_users); ?></p>
+            </div>
+
+            <!-- TOTAL EVENTS CARD -->
+            <div class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-5 shadow-xl shadow-black/40 backdrop-blur-xl relative overflow-hidden group hover:border-emerald-500/40 transition-all duration-300">
+                <div class="absolute top-0 left-0 w-1.5 h-full bg-emerald-500"></div>
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Events</p>
+                <p class="text-3xl font-black text-white mt-2 font-mono tracking-tight"><?php echo number_format($total_events); ?></p>
+            </div>
+
+            <!-- REGISTRATIONS CARD -->
+            <div class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-5 shadow-xl shadow-black/40 backdrop-blur-xl relative overflow-hidden group hover:border-amber-500/40 transition-all duration-300">
+                <div class="absolute top-0 left-0 w-1.5 h-full bg-amber-500"></div>
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Registrations</p>
+                <p class="text-3xl font-black text-white mt-2 font-mono tracking-tight"><?php echo number_format($total_registrations); ?></p>
+            </div>
+
+            <!-- TOTAL REVENUE CARD -->
+            <div class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-5 shadow-xl shadow-black/40 backdrop-blur-xl relative overflow-hidden group hover:border-purple-500/40 transition-all duration-300">
+                <div class="absolute top-0 left-0 w-1.5 h-full bg-purple-500"></div>
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Total Revenue</p>
+                <p class="text-3xl font-black text-sky-400 mt-2 font-mono tracking-tight">₱<?php echo number_format($total_revenue ?? 0, 2); ?></p>
+            </div>
         </div>
 
-        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #d97706; border-radius: 6px; padding: 18px;">
-            <p style="color: #64748b; font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Registrations</p>
-            <p style="font-size: 1.8rem; font-weight: 700; color: #0f172a; margin-top: 5px;"><?php echo number_format($total_registrations); ?></p>
+        <!-- SYSTEM EVENTS TABLE -->
+        <div class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-6 shadow-2xl shadow-black/50 backdrop-blur-xl">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-lg font-black text-white tracking-tight">System Events</h2>
+                <span class="text-xs font-bold text-slate-400 bg-slate-950 border border-slate-800 px-3 py-1 rounded-xl">
+                    <?php echo $events_result ? $events_result->num_rows : 0; ?> Records
+                </span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-950/80 border-b border-slate-800 text-[10px] font-extrabold text-slate-400 uppercase tracking-widest">
+                            <th class="p-4 rounded-l-xl">ID</th>
+                            <th class="p-4">Title</th>
+                            <th class="p-4">Organizer</th>
+                            <th class="p-4">Venue</th>
+                            <th class="p-4">Date</th>
+                            <th class="p-4">Status</th>
+                            <th class="p-4 text-center rounded-r-xl">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/60 text-xs">
+                        <?php if ($events_result && $events_result->num_rows > 0): ?>
+                            <?php while($e = $events_result->fetch_assoc()): ?>
+                                <?php $is_past = strtotime($e['date_time']) < time(); ?>
+                                <tr class="hover:bg-slate-800/40 transition-colors">
+                                    <td class="p-4 font-mono font-bold text-slate-500">#<?php echo $e['event_id']; ?></td>
+                                    <td class="p-4 font-extrabold text-white text-sm"><?php echo htmlspecialchars($e['title']); ?></td>
+                                    <td class="p-4 text-slate-300 font-medium"><?php echo htmlspecialchars($e['first_name'] . ' ' . $e['last_name']); ?></td>
+                                    <td class="p-4 text-slate-400"><?php echo htmlspecialchars($e['venue_name']); ?></td>
+                                    <td class="p-4 text-slate-300 font-semibold"><?php echo date('M d, Y', strtotime($e['date_time'])); ?></td>
+                                    <td class="p-4">
+                                        <?php if ($is_past || $e['is_archived'] == 1): ?>
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black bg-red-500/10 text-red-400 border border-red-500/30 uppercase tracking-wider">ARCHIVED</span>
+                                        <?php else: ?>
+                                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[10px] font-black bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 uppercase tracking-wider">UPCOMING</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td class="p-4 text-center space-x-2 whitespace-nowrap">
+                                        <a href="edit_event.php?event_id=<?php echo $e['event_id']; ?>" class="inline-flex items-center bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 px-3 py-1.5 rounded-xl text-xs font-bold transition">Edit</a>
+                                        <button type="button" onclick="confirmDeletion('delete_event.php?event_id=<?php echo $e['event_id']; ?>')" class="inline-flex items-center bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 px-3 py-1.5 rounded-xl text-xs font-bold transition">Delete</button>
+                                    </td>
+                                </tr>
+                            <?php endwhile; ?>
+                        <?php else: ?>
+                            <tr><td colspan="7" class="p-8 text-center text-slate-500 font-semibold">No events recorded in system.</td></tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
         </div>
 
-        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-left: 4px solid #7c3aed; border-radius: 6px; padding: 18px;">
-            <p style="color: #64748b; font-size: 0.85rem; font-weight: 600; text-transform: uppercase;">Total Revenue</p>
-            <p style="font-size: 1.8rem; font-weight: 700; color: #0f172a; margin-top: 5px;">₱<?php echo number_format($total_revenue ?? 0, 2); ?></p>
-        </div>
-    </div>
+    </main>
+</div>
 
-    <!-- SYSTEM EVENTS TABLE -->
-    <div style="margin-bottom: 40px;">
-        <h3 style="color: #0f172a; font-size: 1.2rem; margin-bottom: 15px;">All System Events</h3>
-        <div style="overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 6px;">
-            <table style="width: 100%; border-collapse: collapse; background: #ffffff; text-align: left;">
-                <thead>
-                    <tr style="background-color: #f8fafc; border-bottom: 2px solid #e2e8f0;">
-                        <th style="padding: 12px 16px; color: #475569; font-weight: 600; font-size: 0.85rem; text-transform: uppercase;">ID</th>
-                        <th style="padding: 12px 16px; color: #475569; font-weight: 600; font-size: 0.85rem; text-transform: uppercase;">Title</th>
-                        <th style="padding: 12px 16px; color: #475569; font-weight: 600; font-size: 0.85rem; text-transform: uppercase;">Organizer</th>
-                        <th style="padding: 12px 16px; color: #475569; font-weight: 600; font-size: 0.85rem; text-transform: uppercase;">Venue</th>
-                        <th style="padding: 12px 16px; color: #475569; font-weight: 600; font-size: 0.85rem; text-transform: uppercase;">Date</th>
-                        <th style="padding: 12px 16px; color: #475569; font-weight: 600; font-size: 0.85rem; text-transform: uppercase;">Status</th>
-                        <th style="padding: 12px 16px; color: #475569; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; text-align: center;">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if ($events_result && $events_result->num_rows > 0): ?>
-                        <?php while($e = $events_result->fetch_assoc()): ?>
-                            <?php $is_past = strtotime($e['date_time']) < time(); ?>
-                            <tr style="border-bottom: 1px solid #f1f5f9;" onmouseover="this.style.backgroundColor='#f8fafc'" onmouseout="this.style.backgroundColor='#ffffff'">
-                                <td style="padding: 12px 16px; color: #64748b; font-weight: 500;">#<?php echo $e['event_id']; ?></td>
-                                <td style="padding: 12px 16px;"><strong style="color: #0f172a; font-size: 0.9rem;"><?php echo htmlspecialchars($e['title']); ?></strong></td>
-                                <td style="padding: 12px 16px; color: #334155; font-size: 0.9rem;"><?php echo htmlspecialchars($e['first_name'] . ' ' . $e['last_name']); ?></td>
-                                <td style="padding: 12px 16px; color: #334155; font-size: 0.9rem;"><?php echo htmlspecialchars($e['venue_name']); ?></td>
-                                <td style="padding: 12px 16px; color: #334155; font-size: 0.85rem;"><?php echo date('M d, Y', strtotime($e['date_time'])); ?></td>
-                                <td style="padding: 12px 16px;">
-                                    <?php if ($is_past || $e['is_archived'] == 1): ?>
-                                        <span style="display: inline-block; padding: 2px 7px; font-size: 0.75rem; font-weight: 600; border-radius: 4px; background: #e2e8f0; color: #64748b;">ARCHIVED</span>
-                                    <?php else: ?>
-                                        <span style="display: inline-block; padding: 2px 7px; font-size: 0.75rem; font-weight: 600; border-radius: 4px; background: #dcfce7; color: #15803d;">UPCOMING</span>
-                                    <?php endif; ?>
-                                </td>
-                                <td style="padding: 12px 16px; text-align: center; white-space: nowrap;">
-                                    <a href="edit_event.php?event_id=<?php echo $e['event_id']; ?>" 
-                                       style="display: inline-block; background: #d97706; color: #ffffff; padding: 5px 10px; border-radius: 4px; text-decoration: none; font-size: 0.8rem; font-weight: 500; margin-right: 4px;">
-                                        Edit
-                                    </a>
-                                    <a href="delete_event.php?event_id=<?php echo $e['event_id']; ?>" 
-                                       onclick="return confirm('Are you sure you want to delete this event?');" 
-                                       style="display: inline-block; background: #dc2626; color: #ffffff; padding: 5px 10px; border-radius: 4px; text-decoration: none; font-size: 0.8rem; font-weight: 500;">
-                                        Delete
-                                    </a>
-                                </td>
-                            </tr>
-                        <?php endwhile; ?>
-                    <?php else: ?>
-                        <tr><td colspan="7" style="padding: 20px; text-align: center; color: #64748b;">No events recorded in system.</td></tr>
-                    <?php endif; ?>
-                </tbody>
-            </table>
+<!-- DELETE CONFIRMATION MODAL -->
+<div id="deleteModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 w-full max-w-sm p-6 rounded-2xl shadow-2xl shadow-black relative text-center">
+        <div class="w-12 h-12 rounded-xl bg-red-500/10 text-red-400 border border-red-500/20 flex items-center justify-center mx-auto mb-4">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
         </div>
-    </div>
-
-    <!-- REGISTERED ACCOUNTS TABLE -->
-    <div>
-        <h3 style="color: #0f172a; font-size: 1.2rem; margin-bottom: 15px;">Registered User Accounts</h3>
-        <div style="overflow-x: auto; border: 1px solid #e2e8f0; border-radius: 6px;">
-            <table style="width: 100%; border-collapse: collapse; background: #ffffff; text-align: left;">
-                <thead>
-                    <tr style="background-color: #f8fafc; border-bottom: 2px solid #e2e8f0;">
-                        <th style="padding: 12px 16px; color: #475569; font-weight: 600; font-size: 0.85rem; text-transform: uppercase;">User ID</th>
-                        <th style="padding: 12px 16px; color: #475569; font-weight: 600; font-size: 0.85rem; text-transform: uppercase;">Full Name</th>
-                        <th style="padding: 12px 16px; color: #475569; font-weight: 600; font-size: 0.85rem; text-transform: uppercase;">Email Address</th>
-                        <th style="padding: 12px 16px; color: #475569; font-weight: 600; font-size: 0.85rem; text-transform: uppercase;">Role</th>
-                        <th style="padding: 12px 16px; color: #475569; font-weight: 600; font-size: 0.85rem; text-transform: uppercase;">Registered On</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if ($users_result && $users_result->num_rows > 0): ?>
-                        <?php while($u = $users_result->fetch_assoc()): ?>
-                            <tr style="border-bottom: 1px solid #f1f5f9;" onmouseover="this.style.backgroundColor='#f8fafc'" onmouseout="this.style.backgroundColor='#ffffff'">
-                                <td style="padding: 12px 16px; color: #64748b; font-weight: 500;">#<?php echo $u['user_id']; ?></td>
-                                <td style="padding: 12px 16px;"><strong style="color: #0f172a; font-size: 0.9rem;"><?php echo htmlspecialchars($u['first_name'] . ' ' . $u['last_name']); ?></strong></td>
-                                <td style="padding: 12px 16px; color: #334155; font-size: 0.9rem;"><?php echo htmlspecialchars($u['email']); ?></td>
-                                <td style="padding: 12px 16px;">
-                                    <?php if ($u['role'] === 'admin'): ?>
-                                        <span class="badge-role badge-admin">Admin</span>
-                                    <?php else: ?>
-                                        <span class="badge-role badge-user">User</span>
-                                    <?php endif; ?>
-                                </td>
-                                <td style="padding: 12px 16px; color: #64748b; font-size: 0.85rem;"><?php echo date('M d, Y', strtotime($u['create_at'])); ?></td>
-                            </tr>
-                        <?php endwhile; ?>
-                    <?php endif; ?>
-                </tbody>
-            </table>
+        <h3 class="text-lg font-black text-white mb-1">Delete Event</h3>
+        <p class="text-xs text-slate-400 mb-6">Are you sure you want to permanently delete this event record?</p>
+        <div class="flex gap-3">
+            <button type="button" onclick="closeDeleteModal()" class="w-1/2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2.5 rounded-xl text-xs transition">Cancel</button>
+            <a id="confirmDeleteBtn" href="#" class="w-1/2 bg-red-600 hover:bg-red-500 text-white font-bold py-2.5 rounded-xl text-xs shadow-lg shadow-red-600/25 transition flex items-center justify-center">Delete</a>
         </div>
     </div>
 </div>

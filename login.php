@@ -25,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (password_verify($password, $row['password_hash']) || $password === $row['password_hash']) {
             $_SESSION['user_id'] = $row['user_id'];
             $_SESSION['first_name'] = $row['first_name'];
+            $_SESSION['last_name'] = $row['last_name']; // STORE LAST NAME IN SESSION
             $_SESSION['role'] = $row['role'];
 
             if ($row['role'] === 'admin') {

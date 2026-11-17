@@ -18,7 +18,7 @@ $stmt->execute();
 $event = $stmt->get_result()->fetch_assoc();
 
 if (!$event || (!$is_admin && $event['organizer_id'] != $user_id)) {
-    echo "<div class='container'><p style='color:red;'>Unauthorized or event not found.</p></div>";
+    echo "<div class='max-w-4xl mx-auto my-12 p-6 bg-red-500/10 border border-red-500/30 text-red-400 rounded-2xl text-sm font-semibold text-center'>Unauthorized access or event listing not found.</div>";
     include 'includes/footer.php';
     exit;
 }
@@ -86,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $u_t->execute();
         }
 
-        $message = "<div style='color:green; padding:10px; margin-bottom:15px; border:1px solid green; background:#f0fdf4;'>Event updated successfully! <a href='my_hosted_events.php'>Back to Hosted Events</a></div>";
+        $message = "<div class='text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 p-4 rounded-xl text-sm mb-6 flex items-center justify-between shadow-lg shadow-emerald-500/5'><span>Event updated successfully!</span> <a href='my_hosted_events.php' class='font-bold underline hover:text-emerald-300 ml-2'>Back to Hosted Events &rarr;</a></div>";
         
         // Refresh event data & ticket list
         $stmt->execute();
@@ -99,103 +99,177 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $tickets[$row['name']] = $row;
         }
     } else {
-        $message = "<div style='color:red; padding:10px; margin-bottom:15px; border:1px solid red; background:#fef2f2;'>Failed to update event.</div>";
+        $message = "<div class='text-red-400 bg-red-500/10 border border-red-500/30 p-4 rounded-xl text-sm mb-6 shadow-lg shadow-red-500/5'>Failed to update event details. Please try again.</div>";
     }
 }
 ?>
 
-<div class="container">
-    <h2>Edit Event #<?php echo $event['event_id']; ?></h2>
-    <br>
-    <?php echo $message; ?>
+<!-- MAIN EDIT EVENT SECTION -->
+<div class="relative min-h-[calc(100vh-80px)] bg-slate-950 text-slate-100 py-12 px-4 sm:px-6 lg:px-8 overflow-hidden">
+    
+    <!-- BACKGROUND AMBIENT GLOW EFFECTS -->
+    <div class="absolute top-1/4 left-1/3 w-96 h-96 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
-    <form method="POST" action="">
-        <div class="form-group">
-            <label>Event Title:</label>
-            <input type="text" name="title" value="<?php echo htmlspecialchars($event['title']); ?>" required>
+    <div class="max-w-4xl mx-auto relative z-10">
+        
+        <!-- PAGE HEADER -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-end pb-8 mb-8 border-b border-slate-800/80 gap-6">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-bold uppercase tracking-widest mb-3">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                    Listing Management
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">
+                    Edit Event <span class="text-slate-500 font-mono">#<?php echo sprintf('%04d', $event['event_id']); ?></span>
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-xl">
+                    Modify schedule information, venue locations, overall capacity limits, and custom ticket tiers.
+                </p>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 text-xs">
+                <span class="text-slate-400 font-semibold uppercase tracking-wider">Organizer ID:</span>
+                <span class="font-bold text-sky-400 font-mono">#<?php echo sprintf('%04d', $event['organizer_id']); ?></span>
+            </div>
         </div>
 
-        <div class="form-group">
-            <label>Description:</label>
-            <textarea name="description" rows="4" required><?php echo htmlspecialchars($event['description']); ?></textarea>
-        </div>
+        <?php echo $message; ?>
 
-        <div class="form-group">
-            <label>Date & Time:</label>
-            <input type="datetime-local" name="date_time" value="<?php echo date('Y-m-d\TH:i', strtotime($event['date_time'])); ?>" required>
-        </div>
+        <!-- FORM CONTAINER -->
+        <div class="bg-slate-900/90 border border-slate-800/90 rounded-2xl p-6 sm:p-8 shadow-2xl shadow-black/50 backdrop-blur-xl">
+            <form method="POST" action="" class="space-y-6">
+                
+                <!-- EVENT TITLE -->
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-widest mb-1.5">Event Title</label>
+                    <input type="text" name="title" value="<?php echo htmlspecialchars($event['title']); ?>" required placeholder="e.g., National Tech & AI Summit 2027" class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition font-semibold">
+                </div>
 
-        <div class="form-group">
-            <label>Venue / Location:</label>
-            <select name="venue_id" required>
-                <?php while($v = $venues->fetch_assoc()): ?>
-                    <option value="<?php echo $v['venue_id']; ?>" <?php echo $v['venue_id'] == $event['venue_id'] ? 'selected' : ''; ?>>
-                        <?php echo htmlspecialchars($v['name']) . " - " . htmlspecialchars($v['address']); ?>
-                    </option>
-                <?php endwhile; ?>
-            </select>
-        </div>
+                <!-- EVENT DESCRIPTION -->
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-widest mb-1.5">Event Description</label>
+                    <textarea name="description" rows="4" required placeholder="Provide a detailed overview of agenda, keynote speakers, and topics..." class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition leading-relaxed"><?php echo htmlspecialchars($event['description']); ?></textarea>
+                </div>
 
-        <div class="form-group">
-            <label>Total Capacity (Seats/Attendees):</label>
-            <input type="number" name="capacity" value="<?php echo $event['capacity']; ?>" required>
-        </div>
-
-        <hr style="margin: 20px 0;">
-        <h3>Configured Ticket Tiers</h3>
-        <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 15px;">Update pricing and quantity limits for active ticket tiers.</p>
-
-        <?php if (isset($tickets['Free Admission'])): ?>
-            <div class="ticket-box" style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 15px; margin-bottom: 15px;">
-                <h4 style="color: #1e293b; margin-bottom: 10px;">Free Admission</h4>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                    <div class="form-group">
-                        <label>Price ($):</label>
-                        <input type="text" value="0.00 (FREE)" disabled style="background: #e2e8f0;">
+                <!-- DATE/TIME & VENUE GRID -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-widest mb-1.5">Date & Time Schedule</label>
+                        <input type="datetime-local" name="date_time" value="<?php echo date('Y-m-d\TH:i', strtotime($event['date_time'])); ?>" required class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition font-medium">
                     </div>
-                    <div class="form-group">
-                        <label>Max Quantity:</label>
-                        <input type="number" name="free_qty" value="<?php echo $tickets['Free Admission']['total_quantity']; ?>" required>
+
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-widest mb-1.5">Venue / Hosted Location</label>
+                        <select name="venue_id" required class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition font-medium">
+                            <?php while($v = $venues->fetch_assoc()): ?>
+                                <option value="<?php echo $v['venue_id']; ?>" <?php echo $v['venue_id'] == $event['venue_id'] ? 'selected' : ''; ?>>
+                                    <?php echo htmlspecialchars($v['name']) . " — " . htmlspecialchars($v['address']); ?>
+                                </option>
+                            <?php endwhile; ?>
+                        </select>
                     </div>
                 </div>
-            </div>
-        <?php endif; ?>
 
-        <?php if (isset($tickets['General Admission'])): ?>
-            <div class="ticket-box" style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 15px; margin-bottom: 15px;">
-                <h4 style="color: #1e293b; margin-bottom: 10px;">General Admission</h4>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                    <div class="form-group">
-                        <label>Price ($):</label>
-                        <input type="number" step="0.01" name="ga_price" value="<?php echo $tickets['General Admission']['price']; ?>" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Max Quantity:</label>
-                        <input type="number" name="ga_qty" value="<?php echo $tickets['General Admission']['total_quantity']; ?>" required>
-                    </div>
+                <!-- CAPACITY -->
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-widest mb-1.5">Total Event Capacity (Total Max Seats)</label>
+                    <input type="number" name="capacity" value="<?php echo $event['capacity']; ?>" required min="1" class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition font-bold font-mono">
                 </div>
-            </div>
-        <?php endif; ?>
 
-        <?php if (isset($tickets['VIP Pass'])): ?>
-            <div class="ticket-box" style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 15px; margin-bottom: 15px;">
-                <h4 style="color: #1e293b; margin-bottom: 10px;">VIP Pass</h4>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
-                    <div class="form-group">
-                        <label>Price ($):</label>
-                        <input type="number" step="0.01" name="vip_price" value="<?php echo $tickets['VIP Pass']['price']; ?>" required>
+                <div class="h-[1px] bg-slate-800 my-6"></div>
+
+                <!-- TICKET TIERS SECTION -->
+                <div>
+                    <div class="mb-6">
+                        <span class="text-[10px] font-bold text-amber-400 uppercase tracking-widest block mb-0.5">Seat Allocation & Pricing</span>
+                        <h3 class="text-lg font-black text-white tracking-tight">Configured Ticket Tiers</h3>
+                        <p class="text-xs text-slate-400 mt-1">Adjust pricing rates and total availability caps for each enabled tier in Philippine Pesos (₱).</p>
                     </div>
-                    <div class="form-group">
-                        <label>Max Quantity:</label>
-                        <input type="number" name="vip_qty" value="<?php echo $tickets['VIP Pass']['total_quantity']; ?>" required>
-                    </div>
+
+                    <!-- Free Admission Tier -->
+                    <?php if (isset($tickets['Free Admission'])): ?>
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-5 mb-4 relative overflow-hidden">
+                            <div class="flex justify-between items-center mb-4">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                    <h4 class="text-sm font-extrabold text-white">Free Admission Tier</h4>
+                                </div>
+                                <span class="px-2.5 py-1 text-[10px] font-black rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 uppercase tracking-wider">₱0.00 FREE</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Ticket Price (₱)</label>
+                                    <input type="text" value="₱0.00 (COMPLIMENTARY)" disabled class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-800 rounded-xl text-xs text-slate-500 font-bold cursor-not-allowed select-none">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-widest mb-1">Max Seat Allocation</label>
+                                    <input type="number" name="free_qty" value="<?php echo $tickets['Free Admission']['total_quantity']; ?>" required min="0" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white font-bold font-mono focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition">
+                                </div>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                    <!-- General Admission Tier -->
+                    <?php if (isset($tickets['General Admission'])): ?>
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-5 mb-4 relative overflow-hidden">
+                            <div class="flex justify-between items-center mb-4">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                                    <h4 class="text-sm font-extrabold text-white">General Admission Tier</h4>
+                                </div>
+                                <span class="px-2.5 py-1 text-[10px] font-black rounded-lg bg-sky-500/10 text-sky-400 border border-sky-500/30 uppercase tracking-wider">STANDARD TIER</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-widest mb-1">Price Rate (₱)</label>
+                                    <input type="number" step="0.01" name="ga_price" value="<?php echo $tickets['General Admission']['price']; ?>" required min="0" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white font-bold font-mono focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-widest mb-1">Max Seat Allocation</label>
+                                    <input type="number" name="ga_qty" value="<?php echo $tickets['General Admission']['total_quantity']; ?>" required min="0" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white font-bold font-mono focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition">
+                                </div>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+
+                    <!-- VIP Pass Tier -->
+                    <?php if (isset($tickets['VIP Pass'])): ?>
+                        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-5 mb-5 relative overflow-hidden">
+                            <div class="flex justify-between items-center mb-4">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                                    <h4 class="text-sm font-extrabold text-white">VIP Pass Tier</h4>
+                                </div>
+                                <span class="px-2.5 py-1 text-[10px] font-black rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/30 uppercase tracking-wider">PREMIUM TIER</span>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-widest mb-1">Price Rate (₱)</label>
+                                    <input type="number" step="0.01" name="vip_price" value="<?php echo $tickets['VIP Pass']['price']; ?>" required min="0" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white font-bold font-mono focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition">
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-widest mb-1">Max Seat Allocation</label>
+                                    <input type="number" name="vip_qty" value="<?php echo $tickets['VIP Pass']['total_quantity']; ?>" required min="0" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white font-bold font-mono focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400 transition">
+                                </div>
+                            </div>
+                        </div>
+                    <?php endif; ?>
                 </div>
-            </div>
-        <?php endif; ?>
 
-        <button type="submit" class="btn btn-warning" style="margin-top: 10px;">Save Changes</button>
-        <a href="my_hosted_events.php" class="btn" style="background: #64748b; margin-top: 10px;">Cancel</a>
-    </form>
+                <!-- ACTION BUTTONS -->
+                <div class="flex items-center gap-4 pt-4 border-t border-slate-800">
+                    <button type="submit" class="flex-1 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black py-3 px-6 rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-amber-500/20 transition-all duration-200">
+                        Save Event Changes
+                    </button>
+                    <a href="my_hosted_events.php" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs uppercase tracking-wider transition duration-200 text-center">
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+
+    </div>
 </div>
 
 <?php include 'includes/footer.php'; ?>
