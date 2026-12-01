@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 10, 2026 at 08:47 AM
+-- Generation Time: Dec 01, 2026 at 11:44 AM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.5.12
 
@@ -32,6 +32,7 @@ CREATE TABLE `event` (
   `organizer_id` int(11) NOT NULL,
   `venue_id` int(11) NOT NULL,
   `title` varchar(150) NOT NULL,
+  `category` varchar(60) NOT NULL DEFAULT 'Featured Event',
   `description` text DEFAULT NULL,
   `date_time` datetime NOT NULL,
   `capacity` int(11) NOT NULL,
@@ -42,10 +43,11 @@ CREATE TABLE `event` (
 -- Dumping data for table `event`
 --
 
-INSERT INTO `event` (`event_id`, `organizer_id`, `venue_id`, `title`, `description`, `date_time`, `capacity`, `is_archived`) VALUES
-(1, 2, 1, 'PBB Audition', 'Are you skilled at crying dramatically over ruined task budget? Do you possess the rare ability to turn a simple rice-cooking mishap into a national tragedy? Pinoy Big Brother is looking for individuals who can live under 50 camera lenses without accidentally breaking character.', '2026-11-14 10:00:00', 320, 1),
-(2, 1, 2, 'National Tech & AI Summit 2027', 'A premier national conference bringing together developers, educators, and enterprise leaders to discuss artificial intelligence, cybersecurity, and cloud architecture innovations in the Philippines.', '2027-04-15 09:00:00', 5000, 0),
-(3, 1, 3, 'Philippine Academic Research Conference', 'An interdisciplinary academic symposium featuring paper presentations, keynote speakers, and collaborative workshops across engineering, computer science, and business management disciplines.', '2027-05-20 10:00:00', 4000, 0);
+INSERT INTO `event` (`event_id`, `organizer_id`, `venue_id`, `title`, `category`, `description`, `date_time`, `capacity`, `is_archived`) VALUES
+(1, 1, 1, 'National Tech & AI Summit 2027', 'Featured Event', 'A full-day keynote and hands-on workshop gathering software engineers, founders, and researchers to explore applied AI systems, cloud infrastructure, and digital transformation across the Philippines.', '2027-04-15 09:00:00', 5000, 0),
+(2, 1, 2, 'Philippine Academic Research Conference', 'Featured Event', 'An annual multidisciplinary symposium bringing together university faculty, student researchers, and industry panelists from Mindanao and nationwide to present peer-reviewed studies and innovation showcases.', '2027-05-20 10:00:00', 4500, 0),
+(3, 2, 4, 'TechnoFair 2027', 'Featured Event', 'Annual student and industry tech showcase featuring robotics demos, software exhibits, and hands-on workshops at Holy Cross of Davao College. Located along Sta. Ana Avenue in Barangay 24-C, Davao City.', '2027-03-18 09:00:00', 1000, 0),
+(4, 3, 5, 'Davao Creative & Startup Pitch 2027', 'Featured Event', 'Regional pitch competition and creative founder meetup connecting Mindanao startups, designers, and mentors at Abreeza Ayala Malls along J.P. Laurel Avenue in Bajada, Davao City.', '2027-01-14 13:00:00', 600, 0);
 
 -- --------------------------------------------------------
 
@@ -67,11 +69,11 @@ CREATE TABLE `payment` (
 --
 
 INSERT INTO `payment` (`payment_id`, `registration_id`, `ticket_type_id`, `payment_date`, `payment_method`, `payment_status`) VALUES
-(1, 1, 3, '2026-11-07 05:44:59', 'GCash', 'completed'),
-(2, 2, 5, '2026-11-07 05:45:52', 'Free Claim', 'cancelled'),
-(3, 3, 5, '2026-11-10 07:23:24', 'Free Claim', 'completed'),
-(4, 4, 4, '2026-11-10 07:23:36', 'PayPal', 'completed'),
-(5, 5, 5, '2026-11-10 07:41:26', 'Free Claim', 'completed');
+(1, 1, 6, '2026-12-01 10:14:21', 'PayPal', 'completed'),
+(2, 2, 2, '2026-12-01 10:26:16', 'GCash', 'completed'),
+(3, 3, 5, '2026-12-01 10:34:03', 'Credit Card', 'completed'),
+(4, 4, 1, '2026-12-01 10:34:17', 'Free Claim', 'completed'),
+(5, 5, 7, '2026-12-01 10:34:24', 'Free Claim', 'completed');
 
 -- --------------------------------------------------------
 
@@ -93,11 +95,11 @@ CREATE TABLE `registration` (
 --
 
 INSERT INTO `registration` (`registration_id`, `user_id`, `ticket_type_id`, `registration_date`, `status`, `total_amount`) VALUES
-(1, 2, 3, '2026-11-07 05:44:59', 'confirmed', 750.00),
-(2, 2, 5, '2026-11-07 05:45:52', 'cancelled', 0.00),
-(3, 3, 5, '2026-11-10 07:23:24', 'confirmed', 0.00),
-(4, 3, 4, '2026-11-10 07:23:36', 'confirmed', 2500.00),
-(5, 2, 5, '2026-11-10 07:41:26', 'confirmed', 0.00);
+(1, 2, 6, '2026-12-01 10:14:21', 'confirmed', 1500.00),
+(2, 2, 2, '2026-12-01 10:26:16', 'confirmed', 750.00),
+(3, 3, 5, '2026-12-01 10:34:03', 'confirmed', 500.00),
+(4, 3, 1, '2026-12-01 10:34:17', 'confirmed', 0.00),
+(5, 3, 7, '2026-12-01 10:34:24', 'confirmed', 0.00);
 
 -- --------------------------------------------------------
 
@@ -119,12 +121,17 @@ CREATE TABLE `ticket_type` (
 --
 
 INSERT INTO `ticket_type` (`ticket_type_id`, `event_id`, `name`, `price`, `total_quantity`, `available_quantity`) VALUES
-(1, 1, 'General Admission', 29.99, 300, 300),
-(2, 1, 'VIP Pass', 99.99, 20, 20),
-(3, 2, 'General Admission', 750.00, 4000, 3999),
-(4, 2, 'VIP Access', 2500.00, 1000, 999),
-(5, 3, 'Student Delegate', 0.00, 2500, 2498),
-(6, 3, 'Professional Delegate', 1200.00, 1500, 1500);
+(1, 1, 'Free Admission', 0.00, 2000, 1999),
+(2, 1, 'Standard General', 750.00, 2500, 2499),
+(3, 1, 'VIP', 2500.00, 500, 500),
+(4, 2, 'Free Admission', 0.00, 2500, 2500),
+(5, 2, 'Standard General', 500.00, 1600, 1599),
+(6, 2, 'VIP', 1500.00, 400, 399),
+(7, 3, 'Free Admission', 0.00, 900, 899),
+(8, 3, 'VIP', 400.00, 100, 100),
+(9, 4, 'Free Admission', 0.00, 100, 100),
+(10, 4, 'Standard General', 500.00, 400, 400),
+(11, 4, 'VIP', 1000.00, 100, 100);
 
 -- --------------------------------------------------------
 
@@ -140,17 +147,19 @@ CREATE TABLE `user` (
   `password_hash` varchar(255) NOT NULL,
   `phone_number` varchar(20) DEFAULT NULL,
   `role` enum('user','admin') DEFAULT 'user',
-  `create_at` timestamp NULL DEFAULT current_timestamp()
+  `create_at` timestamp NULL DEFAULT current_timestamp(),
+  `reset_token` varchar(255) DEFAULT NULL,
+  `reset_expires` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `user`
 --
 
-INSERT INTO `user` (`user_id`, `first_name`, `last_name`, `email`, `password_hash`, `phone_number`, `role`, `create_at`) VALUES
-(1, 'Admin', 'Admin', 'admin@eventpulse.com', '$2y$12$V9X8qL9q5Z3xYw1vU8tU7eK0FjH1g2F3d4S5a6Z7x8C9v0B1n2M3K', '0000000000', 'admin', '2026-11-07 01:09:57'),
-(2, 'Jeo', 'Long', 'JeoLong0@gmail.com', '$2y$12$kgFEsGIdjvudLdsTy5YfyuXmMjH1Aq77KAwhwMZlcG4NBIc4Z3Xq.', '12345678900', 'user', '2026-11-07 01:16:26'),
-(3, 'Mar Neil', 'Jardenico', 'Marneil123@gmail.com', '$2y$12$YthpjH3XyQwVnOZ4VRTeVukKcj98Z2wb.R.ed.Dtw8VkdU2WboN.u', '09172897654', 'user', '2026-11-10 06:54:33');
+INSERT INTO `user` (`user_id`, `first_name`, `last_name`, `email`, `password_hash`, `phone_number`, `role`, `create_at`, `reset_token`, `reset_expires`) VALUES
+(1, 'Raiko', 'Estrada', 'jones.estrada3@gmail.com', '$2y$12$ZeE0LT6xov5uM3uqDiWynuKjWHdnKfeZn4mZCgeC7FPrJReabPyRq', '09649828480', 'admin', '2026-12-01 08:41:33', NULL, NULL),
+(2, 'Gavin', 'Cruz', 'gavin.112825@gmail.com', '$2y$12$PpFjjooLVSiQHHtGZBq3Z.5AzQyZcuKu53ZLhFqnyGbz6TY6LROEC', '09172897654', 'user', '2026-12-01 09:04:33', NULL, NULL),
+(3, 'Kerwin', 'Noja', 'raikorainerjones.estrada@hcdc.edu.ph', '$2y$12$FtgtdIczeh5/J/Qsfrt7fe1bTRMWphpNWlFUY11dHecPb0dL0pT62', '09875194371', 'user', '2026-12-01 09:27:55', NULL, NULL);
 
 -- --------------------------------------------------------
 
@@ -172,10 +181,11 @@ CREATE TABLE `venue` (
 --
 
 INSERT INTO `venue` (`venue_id`, `name`, `address`, `capacity`, `contact_number`, `is_active`) VALUES
-(1, 'Bahay ni Kuya', 'Buhangin Milan', 200, '12341231234', 0),
-(2, 'SMX Convention Center Manila', 'Seashell Lane, Mall of Asia Complex, Pasay City, Metro Manila', 18000, '(02) 8556-8888', 1),
-(3, 'SMX Convention Center Davao', '3rd Level, SM Lanang Premier, J.P. Laurel Ave, Davao City', 5000, '(082) 285-1000', 1),
-(4, 'Waterfront Cebu City Hotel & Casino', '1 Salinas Drive, Lahug, Cebu City, Cebu', 4000, '(032) 232-6888', 1);
+(1, 'SMX Convention Center Manila', 'Seashell Lane, Mall of Asia Complex, Pasay City 1300, Philippines', 5000, '+63 917 552 5667', 1),
+(2, 'SMX Convention Center Davao', '3rd Level, SM Lanang Premier, J.P. Laurel Avenue, Lanang, Davao City 8000, Philippines', 4745, '+63 917 552 5667', 1),
+(3, 'SMX Convention Center Clark', 'SM City Clark Complex, M.A. Roxas Highway, Clark, Brgy. Dau, Mabalacat City, Pampanga 2010, Philippines', 3000, '+63 917 149 7592', 0),
+(4, 'Holy Cross of Davao College', 'ta. Ana Avenue, Barangay 24-C, Davao City, Davao del Sur (7.07745, 125.61619)', 1000, NULL, 1),
+(5, 'Abreeza Ayala Malls', 'J.P. Laurel Avenue, Bajada, Davao City, Davao del Sur (7.0906, 125.6114)', 600, NULL, 1);
 
 --
 -- Indexes for dumped tables
@@ -233,7 +243,7 @@ ALTER TABLE `venue`
 -- AUTO_INCREMENT for table `event`
 --
 ALTER TABLE `event`
-  MODIFY `event_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `event_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT for table `payment`
@@ -251,7 +261,7 @@ ALTER TABLE `registration`
 -- AUTO_INCREMENT for table `ticket_type`
 --
 ALTER TABLE `ticket_type`
-  MODIFY `ticket_type_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
+  MODIFY `ticket_type_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT for table `user`
@@ -263,7 +273,7 @@ ALTER TABLE `user`
 -- AUTO_INCREMENT for table `venue`
 --
 ALTER TABLE `venue`
-  MODIFY `venue_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `venue_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- Constraints for dumped tables
