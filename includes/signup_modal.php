@@ -17,7 +17,7 @@
             <p class="text-xs text-slate-400 mt-1">Join EventPulse to host academic conferences & book seats.</p>
         </div>
 
-        <form method="POST" action="register_user.php" class="space-y-3">
+        <form method="POST" action="actions/register_user.php" class="space-y-3">
             <div class="grid grid-cols-2 gap-3">
                 <div>
                     <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-widest mb-1">First Name</label>

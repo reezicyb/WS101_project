@@ -5,12 +5,11 @@ if (session_status() === PHP_SESSION_NONE) {
 
 // RESTRICT ACCESS: Render sidebar ONLY if user is logged in as an admin
 if (!isset($_SESSION['user_id']) || !isset($_SESSION['role']) || $_SESSION['role'] !== 'admin') {
-    return; // Exit silently without rendering anything for normal users or guests
+    return;
 }
 
 $current_page = basename($_SERVER['PHP_SELF']);
 
-// Helper function to handle active/inactive menu styles cleanly
 function getNavLinkClass($page, $current) {
     $base = "flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 group ";
     if ($page === $current) {
@@ -20,7 +19,11 @@ function getNavLinkClass($page, $current) {
 }
 ?>
 
-<aside class="w-64 bg-slate-950 text-slate-100 p-5 flex-shrink-0 flex flex-col justify-between border-r border-slate-800/80 min-h-[calc(100vh-70px)] select-none">
+<!-- DESKTOP SPACER (reserves 16rem / 256px width in flex layout so main content never slides underneath) -->
+<div class="hidden lg:block w-64 flex-shrink-0"></div>
+
+<aside style="top: 80px; height: calc(100vh - 80px);"
+       class="w-full lg:w-64 lg:fixed lg:left-0 bg-slate-950 text-slate-100 p-5 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800/80 overflow-y-auto select-none z-30">
     <div>
         <!-- SIDEBAR BRAND / BADGE HEADER -->
         <div class="pb-5 mb-6 border-b border-slate-800/60 flex items-center justify-between">
@@ -73,7 +76,7 @@ function getNavLinkClass($page, $current) {
     </div>
 
     <!-- BOTTOM PROFILE CARD -->
-    <div class="pt-4 border-t border-slate-800/80 mt-auto">
+    <div class="pt-4 border-t border-slate-800/80">
         <div class="flex items-center gap-3 p-2.5 bg-slate-900/80 border border-slate-800/60 rounded-xl">
             <div class="w-9 h-9 rounded-lg bg-blue-600/20 text-blue-400 border border-blue-500/30 flex items-center justify-center font-bold text-sm flex-shrink-0">
                 <?php echo strtoupper(substr($_SESSION['first_name'] ?? 'A', 0, 1)); ?>
