@@ -9,9 +9,12 @@ if (session_status() === PHP_SESSION_NONE) {
 /**
  * Prepare clean presentation data for each event card (Backend Layer)
  */
-function formatEventCardData(array $row, bool $is_logged_in): array
+function formatEventCardData(array $row, bool $is_logged_in, int $current_user_id = 0): array
 {
-    $event_id    = intval($row['event_id']);
+    $event_id     = intval($row['event_id']);
+    $organizer_id = intval($row['organizer_id'] ?? 0);
+    $is_organizer = ($is_logged_in && $organizer_id > 0 && $organizer_id === $current_user_id);
+
     $min_p       = floatval($row['min_price'] ?? 0);
     $max_p       = floatval($row['max_price'] ?? 0);
     $total_avail = max(0, intval($row['total_avail'] ?? 0));
@@ -34,12 +37,10 @@ function formatEventCardData(array $row, bool $is_logged_in): array
         $pct_display = number_format($pct_left, 1);
     }
 
-    // 2. Official Ticket Tier Filter Tags (free, standard, vip)
+    // 2. Ticket Tier Filter Tags
     $raw_tiers = strtolower($row['tier_names'] ?? '');
     $tier_tags = [];
-    if ($min_p == 0 || strpos($raw_tiers, 'free') !== false) {
-        $tier_tags[] = 'free';
-    }
+    if ($min_p == 0 || strpos($raw_tiers, 'free') !== false) $tier_tags[] = 'free';
     if (
         strpos($raw_tiers, 'standard') !== false ||
         strpos($raw_tiers, 'general') !== false ||
@@ -48,9 +49,7 @@ function formatEventCardData(array $row, bool $is_logged_in): array
     ) {
         $tier_tags[] = 'standard';
     }
-    if (strpos($raw_tiers, 'vip') !== false) {
-        $tier_tags[] = 'vip';
-    }
+    if (strpos($raw_tiers, 'vip') !== false) $tier_tags[] = 'vip';
 
     // 3. Days Remaining & Urgency Badge
     $event_ts   = strtotime($row['date_time']);
@@ -85,20 +84,17 @@ function formatEventCardData(array $row, bool $is_logged_in): array
     if ($min_p == 0 && $max_p == 0) {
         $price_badge = 'FREE ADMISSION';
         $price_plain = 'Free Admission';
-        $price_class = 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
     } elseif ($min_p == 0) {
         $price_badge = 'FREE – ₱' . number_format($max_p, 2);
         $price_plain = $price_badge;
-        $price_class = 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
     } elseif ($min_p == $max_p) {
         $price_badge = '₱' . number_format($min_p, 2);
         $price_plain = $price_badge;
-        $price_class = 'bg-sky-500/15 text-sky-400 border-sky-500/30';
     } else {
         $price_badge = '₱' . number_format($min_p, 2) . ' – ₱' . number_format($max_p, 2);
         $price_plain = $price_badge;
-        $price_class = 'bg-sky-500/15 text-sky-400 border-sky-500/30';
     }
+    $price_class = 'bg-sky-500/15 text-sky-300 border-sky-500/30';
 
     // 7. Category Detection
     if (!empty($row['category'])) {
@@ -134,6 +130,8 @@ function formatEventCardData(array $row, bool $is_logged_in): array
 
     return [
         'event_id'       => $event_id,
+        'organizer_id'   => $organizer_id,
+        'is_organizer'   => $is_organizer,
         'title'          => $row['title'],
         'description'    => $row['description'],
         'venue_name'     => $row['venue_name'],
@@ -154,9 +152,12 @@ function formatEventCardData(array $row, bool $is_logged_in): array
         'category_label' => $category_label,
         'banner_url'     => $banner_url,
         'data_tiers'     => implode(',', array_unique($tier_tags)),
-        'search_blob'    => strtolower($row['title'] . ' ' . $row['description'] . ' ' . $row['venue_name'] . ' ' . $venue_address . ' ' . $category_label),
+        'search_blob'    => strtolower($row['title'] . ' ' . $row['venue_name'] . ' ' . $venue_address . ' ' . $category_label),
         'modal_json'     => json_encode([
             'id'            => $event_id,
+            'organizer_id'  => $organizer_id,
+            'is_organizer'  => $is_organizer,
+            'is_sold_out'   => $is_sold_out,
             'title'         => $row['title'],
             'category'      => $category_label,
             'urgency'       => $urgency_label,
@@ -206,13 +207,14 @@ $query = "
     ORDER BY e.date_time ASC
 ";
 
-$result       = $conn->query($query);
-$events_list  = [];
-$is_logged_in = isset($_SESSION['user_id']);
+$result          = $conn->query($query);
+$events_list     = [];
+$is_logged_in    = isset($_SESSION['user_id']);
+$current_user_id = $is_logged_in ? intval($_SESSION['user_id']) : 0;
 
 if ($result && $result->num_rows > 0) {
     while ($row = $result->fetch_assoc()) {
-        $events_list[] = formatEventCardData($row, $is_logged_in);
+        $events_list[] = formatEventCardData($row, $is_logged_in, $current_user_id);
     }
 }
 

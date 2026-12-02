@@ -246,7 +246,6 @@ function resolveTierKey(string $name, float $price): string
     </div>
 <?php endif; ?>
 
-<script src="assets/js/main.js"></script>
 <script src="assets/js/register_event.js"></script>
 
 <?php include 'includes/footer.php'; ?>

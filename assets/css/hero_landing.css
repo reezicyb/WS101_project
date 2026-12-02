@@ -1,0 +1,218 @@
+/* assets/css/hero_landing.css — 3D Stage Transforms, Variables, Themes & Scroll Reveals */
+
+@keyframes epFadeUp3D {
+  0% { opacity: 0; transform: perspective(900px) translate3d(0, 26px, -35px) rotateX(9deg); }
+  100% { opacity: 1; transform: perspective(900px) translate3d(0, 0, 0) rotateX(0deg); }
+}
+
+@keyframes epTextShimmer {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+@keyframes epOrbitSpinA {
+  0% { transform: rotateX(70deg) rotateY(-18deg) rotateZ(0deg); }
+  100% { transform: rotateX(70deg) rotateY(-18deg) rotateZ(360deg); }
+}
+
+@keyframes epOrbitSpinB {
+  0% { transform: rotateX(60deg) rotateY(26deg) rotateZ(360deg); }
+  100% { transform: rotateX(60deg) rotateY(26deg) rotateZ(0deg); }
+}
+
+@keyframes epOrbitSpinC {
+  0% { transform: rotateX(78deg) rotateY(6deg) rotateZ(0deg); }
+  100% { transform: rotateX(78deg) rotateY(6deg) rotateZ(-360deg); }
+}
+
+@keyframes epFloatChipA {
+  0%, 100% { transform: translate3d(-18px, -12px, 54px) rotateY(8deg); }
+  50% { transform: translate3d(-18px, -24px, 72px) rotateY(15deg); }
+}
+
+@keyframes epFloatChipB {
+  0%, 100% { transform: translate3d(18px, 14px, 60px) rotateY(-8deg); }
+  50% { transform: translate3d(18px, 2px, 78px) rotateY(-15deg); }
+}
+
+@keyframes epFloatChipC {
+  0%, 100% { transform: translate3d(-22px, 8px, 44px) rotateX(6deg); }
+  50% { transform: translate3d(-22px, -4px, 60px) rotateX(12deg); }
+}
+
+@keyframes epNodeBeacon {
+  0%, 100% { transform: scale(0.7); opacity: 0.25; box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+  50% { transform: scale(1.45); opacity: 1; box-shadow: 0 0 18px 5px rgba(56, 189, 248, 0.55); }
+}
+
+@keyframes epStreamRise {
+  0% { transform: translateY(120px) scaleY(0.4); opacity: 0; }
+  35% { opacity: 0.75; }
+  100% { transform: translateY(-280px) scaleY(1.2); opacity: 0; }
+}
+
+@keyframes epGridScan {
+  0% { transform: translateY(-100%); opacity: 0; }
+  45% { opacity: 0.85; }
+  100% { transform: translateY(100%); opacity: 0; }
+}
+
+@keyframes epOrbBreath {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(28px, -22px, 0) scale(1.09); }
+}
+
+@keyframes epHorizonFlow {
+  0% { background-position: 0 0; }
+  100% { background-position: 0 40px; }
+}
+
+@keyframes epShockwave {
+  0% { transform: scale(0.65); opacity: 0.85; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+
+@keyframes epLogoFloat {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-5px) scale(1.05); }
+}
+
+@keyframes epBeamSweep {
+  0% { transform: translateX(-140%) skewX(-22deg); }
+  60%, 100% { transform: translateX(260%) skewX(-22deg); }
+}
+
+/* CSS-Driven 3D Stage Tilt, Glare & Hologram via Custom Properties */
+#heroLandingSection {
+  --rx: -11deg;
+  --ry: 7deg;
+  --px: 50%;
+  --py: 50%;
+  --holo-angle: 115deg;
+  --glare-op: 0;
+  --holo-op: 0;
+  --scroll-p: 0;
+}
+
+#hero3dStage {
+  transform:
+    rotateY(calc(var(--rx) - var(--scroll-p) * 16deg))
+    rotateX(calc(var(--ry) + var(--scroll-p) * 12deg))
+    translate3d(0, calc(var(--scroll-p) * -55px), calc(var(--scroll-p) * -60px))
+    scale(calc(1 - var(--scroll-p) * 0.08));
+}
+
+#hero3dGlare {
+  opacity: var(--glare-op);
+  background: radial-gradient(circle at var(--px) var(--py), rgba(255, 255, 255, 0.24), transparent 58%);
+}
+
+#hero3dHolo {
+  opacity: var(--holo-op);
+  background: linear-gradient(
+    var(--holo-angle),
+    transparent 20%,
+    rgba(56, 189, 248, 0.38) 42%,
+    rgba(129, 140, 248, 0.42) 55%,
+    rgba(236, 72, 153, 0.28) 68%,
+    transparent 82%
+  );
+}
+
+/* State-Driven Card Flip & Tier Themes */
+#hero3dFlipper[data-flipped="1"] {
+  transform: rotateY(180deg);
+}
+
+#hero3dFlipper[data-active-tier="free"] #heroPassHeader {
+  background-image: linear-gradient(to right, #10b981, #0d9488, #0284c7);
+}
+#hero3dFlipper[data-active-tier="standard"] #heroPassHeader {
+  background-image: linear-gradient(to right, #0ea5e9, #2563eb, #06b6d4);
+}
+#hero3dFlipper[data-active-tier="vip"] #heroPassHeader {
+  background-image: linear-gradient(to right, #0ea5e9, #2563eb, #6366f1);
+}
+
+.ep-pass-tier-btn.is-active {
+  background-color: rgba(14, 165, 233, 0.2);
+  color: #7dd3fc;
+  border-color: rgba(14, 165, 233, 0.4);
+  font-weight: 800;
+}
+
+.ep-stat-3d {
+  transform: perspective(500px) rotateY(var(--sx, 0deg)) rotateX(var(--sy, 0deg)) translateY(var(--sz, 0px));
+}
+
+.ep-shimmer-text { background-size: 220% 220%; animation: epTextShimmer 5.5s ease infinite; }
+.ep-shockwave-active { animation: epShockwave 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+.ep-horizon-floor {
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.22) 1px, transparent 1px);
+  background-size: 40px 40px;
+  transform: perspective(500px) rotateX(68deg);
+  transform-origin: bottom center;
+  animation: epHorizonFlow 2.4s linear infinite;
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 92%);
+}
+
+.ep-cta-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  animation: epBeamSweep 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.ep-arch-grid {
+  background-image:
+    linear-gradient(to right, rgba(56, 189, 248, 0.24) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.24) 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: radial-gradient(ellipse 75% 68% at 65% 48%, #000 28%, transparent 94%);
+}
+
+.ep-grid-scan { animation: epGridScan 7s ease-in-out infinite; }
+.ep-orb-a { animation: epOrbBreath 11s ease-in-out infinite; }
+.ep-orb-b { animation: epOrbBreath 13s ease-in-out infinite reverse; }
+.ep-orbit-a { animation: epOrbitSpinA 15s linear infinite; transform-style: preserve-3d; }
+.ep-orbit-b { animation: epOrbitSpinB 21s linear infinite; transform-style: preserve-3d; }
+.ep-orbit-c { animation: epOrbitSpinC 12s linear infinite; transform-style: preserve-3d; }
+.ep-chip-a { animation: epFloatChipA 4.6s ease-in-out infinite; }
+.ep-chip-b { animation: epFloatChipB 5.2s ease-in-out infinite; }
+.ep-chip-c { animation: epFloatChipC 5.6s ease-in-out infinite; }
+.ep-logo-float { animation: epLogoFloat 3.8s ease-in-out infinite; }
+.ep-preserve-3d { transform-style: preserve-3d; }
+.ep-backface-hidden { backface-visibility: hidden; }
+
+.ep-anim-1 { animation: epFadeUp3D 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ep-anim-2 { animation: epFadeUp3D 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both; }
+.ep-anim-3 { animation: epFadeUp3D 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both; }
+.ep-anim-4 { animation: epFadeUp3D 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both; }
+.ep-anim-5 { animation: epFadeUp3D 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both; }
+
+/* Symmetrical Scroll-Down & Scroll-Up 3D Reveal States */
+.ep-scroll-reveal {
+  opacity: 0;
+  transform: perspective(1000px) translate3d(0, 36px, -24px) rotateX(6deg);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.ep-scroll-reveal.ep-in-view {
+  opacity: 1;
+  transform: perspective(1000px) translate3d(0, 0, 0) rotateX(0deg);
+}
+
+.ep-hero-scroll-target {
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.ep-hero-scroll-target.ep-hero-away {
+  opacity: 0.15;
+  transform: perspective(1000px) translate3d(0, -34px, -30px) rotateX(-7deg) scale(0.96);
+}

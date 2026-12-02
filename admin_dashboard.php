@@ -21,14 +21,19 @@ $total_events        = intval($conn->query("SELECT COUNT(*) AS total FROM event"
 $total_registrations = intval($conn->query("SELECT COUNT(*) AS total FROM registration")->fetch_assoc()['total'] ?? 0);
 $total_revenue       = floatval($conn->query("SELECT SUM(total_amount) AS total FROM registration WHERE status = 'confirmed'")->fetch_assoc()['total'] ?? 0);
 
-// 3. Fetch System Events List
-$events_result =$conn->query("
+// 3. Fetch System Events List + Confirmed Ticket & Refund Totals
+$events_result = $conn->query("
     SELECT e.event_id, e.title, e.date_time, e.is_archived,
            u.first_name, u.last_name,
-           v.name AS venue_name
+           v.name AS venue_name,
+           COUNT(r.registration_id) AS confirmed_tickets,
+           COALESCE(SUM(r.total_amount), 0) AS refundable_amount
     FROM event e
     JOIN user u ON e.organizer_id = u.user_id
-    JOIN venue v ON e.venue_id = v.venue_id
+    LEFT JOIN venue v ON e.venue_id = v.venue_id
+    LEFT JOIN ticket_type tt ON tt.event_id = e.event_id
+    LEFT JOIN registration r ON r.ticket_type_id = tt.ticket_type_id AND r.status = 'confirmed'
+    GROUP BY e.event_id
     ORDER BY e.date_time DESC
 ");
 

@@ -74,13 +74,21 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  const activeClasses = ["bg-sky-500/20", "text-sky-300", "border-sky-500/40"];
+  const activeClasses = [
+    "bg-gradient-to-b",
+    "from-sky-500",
+    "to-blue-600",
+    "border-t",
+    "border-white/25",
+    "text-white",
+    "font-bold",
+    "shadow-[0_2px_0_#1e40af,0_6px_14px_rgba(37,99,235,0.28)]",
+  ];
   const inactiveClasses = [
-    "bg-slate-950/80",
     "text-slate-400",
-    "border-slate-800",
+    "font-semibold",
     "hover:text-white",
-    "hover:border-slate-700",
+    "hover:bg-slate-800/60",
   ];
 
   filterPills.forEach((pill) => {
@@ -137,13 +145,27 @@ document.addEventListener("DOMContentLoaded", () => {
 
       try {
         const modalData = JSON.parse(card.dataset.modal);
+        const isOrganizer =
+          Boolean(modalData.is_organizer) || card.dataset.isOrganizer === "1";
+
         const modalImg = document.getElementById("modalBannerImg");
         if (modalImg && modalData.banner_url) {
           modalImg.src = modalData.banner_url;
           modalImg.style.display = "block";
         }
+
         if (typeof openEventDetailsModal === "function") {
           openEventDetailsModal(modalData);
+        }
+
+        // Enforce organizer restriction inside Event Details Modal
+        const modalReserveBtn = document.getElementById("modalReserveBtn");
+        if (modalReserveBtn && isOrganizer) {
+          modalReserveBtn.textContent = "Manage Your Event";
+          modalReserveBtn.disabled = false;
+          modalReserveBtn.onclick = () => {
+            window.location.href = "my_hosted_events.php";
+          };
         }
       } catch (err) {
         console.error("Failed to parse event modal payload:", err);

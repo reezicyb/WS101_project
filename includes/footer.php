@@ -11,10 +11,10 @@
                     <span class="text-base font-black tracking-tight text-white transition">
                         EVENT<span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-blue-500">PULSE</span>
                     </span>
-                    <span class="text-[9px] font-extrabold uppercase bg-sky-500/10 text-sky-400 border border-sky-500/20 px-2 py-0.5 rounded-md">Management Suite</span>
+                    <span class="text-[9px] font-extrabold uppercase bg-sky-500/10 text-sky-400 border border-sky-500/20 px-2 py-0.5 rounded-md">EVENT MANAGEMENT SYSTEM</span>
                 </a>
                 <p class="text-[11px] text-slate-500 font-medium mt-1">
-                    &copy; <?php echo date('Y'); ?> EventPulse Management Suite. Davao &amp; Manila Event Portal.
+                    &copy; <?php echo date('Y'); ?> Event Discovery &amp; Digital Ticketing Portal.
                 </p>
             </div>
 
@@ -22,8 +22,8 @@
             <div class="flex flex-wrap items-center justify-center gap-6 text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 <a href="index.php" class="hover:text-sky-400 transition">Browse Events</a>
                 <?php if (isset($_SESSION['user_id'])): ?>
-                    <a href="my_tickets.php" class="hover:text-sky-400 transition">My Tickets</a>
-                    <a href="host_event.php" class="hover:text-sky-400 transition">Host an Event</a>
+                    <a href="my_registration.php" class="hover:text-sky-400 transition">My Tickets</a>
+                    <a href="create_event.php" class="hover:text-sky-400 transition">Host an Event</a>
                 <?php else: ?>
                     <a href="index.php?show_login=1" class="hover:text-sky-400 transition">Sign In</a>
                     <a href="forgot_password.php" class="hover:text-sky-400 transition">Account Recovery</a>

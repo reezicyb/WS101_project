@@ -73,7 +73,7 @@ include __DIR__ . '/../includes/header.php';
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
                 <div class="flex items-center gap-2.5">
                     <h2 class="text-lg font-black text-white tracking-tight">System Events</h2>
-                    <span class="text-xs font-bold text-slate-400 bg-slate-950 border border-slate-800 px-3 py-1 rounded-xl">
+                    <span id="dashboardRecordCount" class="text-xs font-bold text-slate-400 bg-slate-950 border border-slate-800 px-3 py-1 rounded-xl">
                         <?php echo count($viewData['events'] ?? []); ?> Records
                     </span>
                 </div>
@@ -86,10 +86,10 @@ include __DIR__ . '/../includes/header.php';
                         <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                     </div>
 
-                    <div class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-[11px] font-bold">
-                        <button type="button" onclick="filterDashboardEvents('all', this)" class="dash-filter-btn px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30 transition">All</button>
-                        <button type="button" onclick="filterDashboardEvents('upcoming', this)" class="dash-filter-btn px-3 py-1 rounded-lg text-slate-400 hover:text-white transition">Upcoming</button>
-                        <button type="button" onclick="filterDashboardEvents('archived', this)" class="dash-filter-btn px-3 py-1 rounded-lg text-slate-400 hover:text-white transition">Archived</button>
+                    <div id="dashboardStatusFilters" class="inline-flex rounded-xl bg-slate-950 p-1 border border-slate-800 text-[11px] font-bold">
+                        <button type="button" data-filter="all" class="dash-filter-btn px-3 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/30 transition">All</button>
+                        <button type="button" data-filter="upcoming" class="dash-filter-btn px-3 py-1 rounded-lg text-slate-400 hover:text-white transition">Upcoming</button>
+                        <button type="button" data-filter="archived" class="dash-filter-btn px-3 py-1 rounded-lg text-slate-400 hover:text-white transition">Archived</button>
                     </div>
                 </div>
             </div>
@@ -112,7 +112,7 @@ include __DIR__ . '/../includes/header.php';
                             <?php foreach ($viewData['events'] as $e): ?>
                                 <?php
                                 $isArchived = ($e['is_past'] || (int)$e['is_archived'] === 1);
-                                $searchKey  = strtolower($e['title'] . ' ' . $e['organizer_name'] . ' ' . $e['venue_name']);
+                                $searchKey  = strtolower(($e['title'] ?? '') . ' ' . ($e['organizer_name'] ?? '') . ' ' . ($e['venue_name'] ?? ''));
                                 ?>
                                 <tr class="dashboard-event-row hover:bg-slate-800/40 transition-colors"
                                     data-search="<?php echo htmlspecialchars($searchKey, ENT_QUOTES, 'UTF-8'); ?>"
@@ -132,13 +132,21 @@ include __DIR__ . '/../includes/header.php';
                                     <td class="p-4 text-center space-x-2 whitespace-nowrap">
                                         <a href="edit_event.php?event_id=<?php echo intval($e['event_id']); ?>" class="inline-flex items-center bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border border-amber-500/30 px-3 py-1.5 rounded-xl text-xs font-bold transition">Edit</a>
                                         <button type="button"
-                                                onclick="confirmDeletion('actions/delete_event.php?event_id=<?php echo intval($e['event_id']); ?>', <?php echo htmlspecialchars(json_encode($e['title']), ENT_QUOTES, 'UTF-8'); ?>)"
+                                                onclick="openDashboardDeleteModal(
+                                                    'actions/delete_event.php?event_id=<?php echo intval($e['event_id']); ?>',
+                                                    <?php echo htmlspecialchars(json_encode($e['title']), ENT_QUOTES, 'UTF-8'); ?>,
+                                                    <?php echo intval($e['confirmed_tickets'] ?? 0); ?>,
+                                                    <?php echo floatval($e['refundable_amount'] ?? 0); ?>
+                                                )"
                                                 class="inline-flex items-center bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 px-3 py-1.5 rounded-xl text-xs font-bold transition">
                                             Delete
                                         </button>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
+                            <tr id="dashboardNoResultsRow" style="display: none;">
+                                <td colspan="7" class="p-8 text-center text-slate-500 font-semibold">No matching events found.</td>
+                            </tr>
                         <?php else: ?>
                             <tr><td colspan="7" class="p-8 text-center text-slate-500 font-semibold">No events recorded in system.</td></tr>
                         <?php endif; ?>
@@ -152,6 +160,6 @@ include __DIR__ . '/../includes/header.php';
 
 <!-- DELETE CONFIRMATION MODAL -->
 <?php include __DIR__ . '/../includes/delete_event_modal.php'; ?>
-
-<script src="assets/js/admin_dashboard.js?v=1"></script>
+<script src="assets/js/delete_event_modal.js?v=1"></script>
+<script src="assets/js/admin_dashboard.js?v=7"></script>
 <?php include __DIR__ . '/../includes/footer.php'; ?>

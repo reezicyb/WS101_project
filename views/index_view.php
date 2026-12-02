@@ -1,7 +1,7 @@
 <?php
 // views/index_view.php — UI Template
-/** @var array $viewData */
-$viewData = $viewData ?? [];
+$viewData     = $viewData ?? [];
+$is_logged_in = isset($_SESSION['user_id']);
 
 include 'includes/header.php';
 ?>
@@ -9,32 +9,50 @@ include 'includes/header.php';
 <!-- MAIN HERO & EVENT DISCOVERY CONTAINER -->
 <div class="relative overflow-x-clip bg-slate-950 text-slate-100 min-h-screen pb-16">
     
-    <!-- BACKGROUND AMBIENT GLOW EFFECTS -->
-    <div class="absolute top-0 left-1/4 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute top-1/3 right-1/4 w-96 h-96 bg-blue-600/10 rounded-full blur-3xl pointer-events-none"></div>
+    <!-- FULL-PAGE ARCHITECTURAL BACKGROUND DESIGN -->
+    <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <!-- Subtle Architectural Grid Pattern -->
+        <div class="absolute inset-0 opacity-[0.18]"
+             style="background-image: linear-gradient(to right, rgba(56, 189, 248, 0.16) 1px, transparent 1px), linear-gradient(to bottom, rgba(56, 189, 248, 0.16) 1px, transparent 1px); background-size: 52px 52px; mask-image: radial-gradient(ellipse 85% 80% at 50% 35%, #000 35%, transparent 100%);"></div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 relative z-10">
+        <!-- Micro Dot-Matrix Texture -->
+        <div class="absolute inset-0 opacity-25"
+             style="background-image: radial-gradient(rgba(148, 163, 184, 0.28) 1px, transparent 1px); background-size: 24px 24px;"></div>
+
+        <!-- Multi-Layer Ambient Depth Glows -->
+        <div class="absolute -top-32 left-[12%] w-[34rem] h-[34rem] bg-sky-500/12 rounded-full blur-3xl"></div>
+        <div class="absolute top-[28%] right-[8%] w-[30rem] h-[30rem] bg-indigo-600/12 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-[-8rem] left-[32%] w-[36rem] h-[36rem] bg-blue-600/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <?php if (!$is_logged_in): ?>
+        <!-- FULL-VIEWPORT 3D HERO LANDING SECTION (GUESTS ONLY) -->
+        <?php include 'includes/hero_landing.php'; ?>
+    <?php endif; ?>
+
+    <!-- EVENT DISCOVERY SECTION -->
+    <section id="discoverEventsSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 <?php echo $is_logged_in ? 'pt-10' : 'pt-8'; ?> relative z-10 scroll-mt-20 transition-all duration-700 ease-out">
         
-        <!-- COMPACT HERO BANNER SECTION -->
+        <!-- SECTION HEADER & ACTIVE EVENTS COUNTER BADGE -->
         <div class="mb-7 text-center sm:text-left flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6">
             <div>
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-400 text-[11px] font-bold uppercase tracking-widest mb-3">
                     <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
                     Live Academic &amp; Tech Events
                 </div>
-                <h1 class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
-                    Discover &amp; Reserve <br class="hidden sm:inline"/>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-400">
+                <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight leading-[1.12]">
+                    Discover &amp; Reserve
+                    <span class="block text-transparent bg-clip-text bg-gradient-to-r from-sky-400 via-blue-500 to-indigo-400">
                         Upcoming Experiences
                     </span>
-                </h1>
+                </h2>
                 <p class="text-sm text-slate-400 mt-2.5 max-w-2xl font-normal leading-relaxed">
                     Secure your seats for university symposiums, industry summits, and workshops with instant digital ticket confirmation.
                 </p>
             </div>
 
             <!-- ACTIVE EVENTS COUNTER BADGE -->
-            <div class="flex items-center gap-3.5 bg-slate-900/90 border border-slate-800 px-4 py-3 rounded-2xl shadow-xl self-center sm:self-end">
+            <div class="flex items-center gap-3.5 bg-slate-900/90 border border-slate-800 px-4 py-3 rounded-2xl shadow-xl self-center sm:self-end backdrop-blur-md">
                 <div class="w-11 h-11 rounded-xl bg-blue-600/20 text-blue-400 border border-blue-500/30 flex items-center justify-center font-mono font-black text-lg">
                     <span id="visibleEventCount"><?php echo intval($viewData['active_count'] ?? 0); ?></span>
                 </div>
@@ -54,7 +72,7 @@ include 'includes/header.php';
                 </svg>
                 <input type="text" 
                        id="eventSearchInput" 
-                       placeholder="Search events by title, venue, or city (e.g., Davao, Manila, AI)..." 
+                       placeholder="Search events by title or location..." 
                        class="w-full pl-10 pr-4 py-2.5 bg-slate-950/90 border border-slate-800 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition">
             </div>
 
@@ -111,42 +129,36 @@ include 'includes/header.php';
             </button>
         </div>
 
-        <!-- PLATFORM HIGHLIGHTS / TRUST STRIP -->
-        <div class="mt-14 grid grid-cols-1 sm:grid-cols-3 gap-4 pt-8 border-t border-slate-800/70">
-            <div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-4 flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-400 flex items-center justify-center flex-shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
-                </div>
-                <div>
-                    <h4 class="text-xs font-extrabold text-white uppercase tracking-wide">Instant Digital Passes</h4>
-                    <p class="text-[11px] text-slate-400 mt-0.5">Immediate booking confirmation &amp; e-ticket access.</p>
-                </div>
-            </div>
-
-            <div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-4 flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center flex-shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                </div>
-                <div>
-                    <h4 class="text-xs font-extrabold text-white uppercase tracking-wide">Verified Venues &amp; Hosts</h4>
-                    <p class="text-[11px] text-slate-400 mt-0.5">Curated academic symposiums &amp; tech conferences.</p>
-                </div>
-            </div>
-
-            <div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-4 flex items-center gap-3.5">
-                <div class="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 flex items-center justify-center flex-shrink-0">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                </div>
-                <div>
-                    <h4 class="text-xs font-extrabold text-white uppercase tracking-wide">Real-Time Seat Tracking</h4>
-                    <p class="text-[11px] text-slate-400 mt-0.5">Live inventory updates across every ticket tier.</p>
-                </div>
-            </div>
-        </div>
-
-    </div>
+    </section>
 </div>
 
+<?php if (!$is_logged_in): ?>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('a[href*="#"]').forEach(link => {
+        link.addEventListener('click', (e) => {
+            const hash = link.getAttribute('href').split('#')[1];
+            const target = hash ? document.getElementById(hash) : null;
+            if (!target) return;
+            e.preventDefault();
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            history.replaceState(null, '', '#' + hash);
+            if (typeof syncGuestNavPill === 'function') syncGuestNavPill('#' + hash);
+        });
+    });
+
+    const discover = document.getElementById('discoverEventsSection');
+    if (discover && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver(([entry]) => {
+            if (typeof syncGuestNavPill === 'function') {
+                syncGuestNavPill(entry.isIntersecting ? '#discoverEventsSection' : '#top');
+            }
+        }, { threshold: 0.2 });
+        io.observe(discover);
+    }
+});
+</script>
+<?php endif; ?>
 <script src="assets/js/index.js?v=2"></script>
 
 <?php include 'includes/footer.php'; ?>

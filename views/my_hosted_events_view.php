@@ -96,6 +96,17 @@ include __DIR__ . '/../includes/header.php';
                     $refCode   = $row['ref_code'];
                     $searchKey = strtolower('#' . $refCode . ' ' . $row['title'] . ' ' . $row['venue_name']);
 
+                    $activeBuyersCount = 0;
+                    $activeRefundTotal = 0.0;
+                    foreach ($row['attendees'] as $att) {
+                        if (($att['status'] ?? 'confirmed') === 'confirmed') {
+                            $activeBuyersCount++;
+                            $activeRefundTotal += floatval($att['amount'] ?? 0);
+                        }
+                    }
+                    $effectiveTicketCount = max(intval($row['tickets_sold'] ?? 0), $activeBuyersCount);
+                    $effectiveRefundTotal = max(floatval($row['total_revenue'] ?? 0), $activeRefundTotal);
+
                     $modalPayload = htmlspecialchars(json_encode([
                         'event_id'       => intval($row['event_id']),
                         'ref_code'       => $refCode,
@@ -186,7 +197,12 @@ include __DIR__ . '/../includes/header.php';
                                     Edit
                                 </a>
                                 <button type="button"
-                                        onclick="openHostedDeleteModal('actions/delete_event.php?event_id=<?php echo intval($row['event_id']); ?>', <?php echo htmlspecialchars(json_encode($row['title']), ENT_QUOTES, 'UTF-8'); ?>)"
+                                        onclick="openHostedDeleteModal(
+                                            'actions/delete_event.php?event_id=<?php echo intval($row['event_id']); ?>',
+                                            <?php echo htmlspecialchars(json_encode($row['title']), ENT_QUOTES, 'UTF-8'); ?>,
+                                            <?php echo $effectiveTicketCount; ?>,
+                                            <?php echo $effectiveRefundTotal; ?>
+                                        )"
                                         class="inline-flex items-center gap-1 bg-red-500/10 hover:bg-red-500 text-red-400 hover:text-white border border-red-500/20 text-xs font-bold px-3 py-1.5 rounded-xl transition">
                                     Delete
                                 </button>
@@ -214,6 +230,6 @@ include __DIR__ . '/../includes/header.php';
 </div>
 
 <?php include __DIR__ . '/../includes/event_attendees_modal.php'; ?>
-
-<script src="assets/js/my_hosted_events.js?v=4"></script>
+<script src="assets/js/delete_event_modal.js?v=1"></script>
+<script src="assets/js/my_hosted_events.js?v=9"></script>
 <?php include __DIR__ . '/../includes/footer.php'; ?>

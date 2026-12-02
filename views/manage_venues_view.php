@@ -1,9 +1,9 @@
 <?php
-// views/manage_venues_view.php — UI Template
+// views/manage_venues_view.php — Admin Venue Management Template
 /** @var array $viewData */
 $viewData = $viewData ?? [];
 
-include __DIR__ . '/../includes/header.php';
+include 'includes/header.php';
 ?>
 
 <div class="flex flex-col lg:flex-row min-h-[calc(100vh-80px)] bg-slate-950 text-slate-100 relative overflow-x-clip">
@@ -13,7 +13,7 @@ include __DIR__ . '/../includes/header.php';
     <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
     <!-- REUSABLE ADMIN SIDEBAR -->
-    <?php include __DIR__ . '/../includes/admin_sidebar.php'; ?>
+    <?php include 'includes/admin_sidebar.php'; ?>
 
     <!-- MAIN CONTENT AREA -->
     <main class="flex-1 p-6 sm:p-10 max-w-7xl mx-auto relative z-10 w-full overflow-x-hidden">
@@ -23,10 +23,10 @@ include __DIR__ . '/../includes/header.php';
             <div>
                 <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-sky-400 text-xs font-bold uppercase tracking-widest mb-2">
                     <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
-                    Resource Management
+                    Venue Directory
                 </div>
                 <h1 class="text-3xl font-black text-white tracking-tight">Venue Management</h1>
-                <p class="text-xs sm:text-sm text-slate-400 mt-1">Register official system venues, toggle maintenance availability, and refine exact GPS pin coordinates.</p>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1">Register official system venues, toggle maintenance availability, and drop exact GPS pins.</p>
             </div>
             <div>
                 <a href="create_event.php" class="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-500 hover:to-sky-500 text-white font-black px-5 py-2.5 rounded-xl text-xs uppercase tracking-wider shadow-lg shadow-blue-600/25 transition-all duration-200 transform hover:-translate-y-0.5">
@@ -66,7 +66,7 @@ include __DIR__ . '/../includes/header.php';
 
                     <div>
                         <label class="block text-[10px] font-bold text-slate-300 uppercase tracking-widest mb-1.5">Full Address / City</label>
-                        <input type="text" id="adminVenueAddress" name="address" required placeholder="e.g. 123 Main St, Metro Center" class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition">
+                        <input type="text" id="adminVenueAddress" name="address" required placeholder="e.g. 123 Main St, Davao City" class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition">
                     </div>
 
                     <div>
@@ -80,36 +80,30 @@ include __DIR__ . '/../includes/header.php';
                     </div>
                 </div>
 
-                <!-- GPS COORDINATES PIN HELPER FOR MAP EMBEDS -->
-                <div class="p-4 bg-slate-950/80 border border-slate-800 rounded-xl">
-                    <div class="flex items-center justify-between mb-3">
-                        <span class="text-xs font-bold text-sky-400">📍 Google Maps GPS Pin Coordinates (Optional)</span>
-                        <span class="text-[10px] text-slate-500">Helps pin unmapped or newly built venues</span>
+                <!-- INTERACTIVE FREE-ROAM MAP PIN PICKER -->
+                <div class="p-4 bg-slate-950/80 border border-slate-800 rounded-xl space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-400">
+                            <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <span>GPS Coordinates & Map</span>
+                        </span>
+                        <span id="adminVenueMapLabel" class="text-[11px] font-semibold text-slate-400">Click anywhere on the map or drag the marker to pin the venue</span>
                     </div>
+
+                    <div id="adminVenueMap" class="w-full h-60 rounded-xl overflow-hidden border border-slate-800 z-10"></div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Latitude</label>
-                            <input type="text" id="adminVenueLat" name="latitude" placeholder="e.g. 7.07706" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white font-mono focus:outline-none focus:border-sky-400">
+                            <input type="text" id="adminVenueLat" name="latitude" placeholder="e.g. 7.0770600" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white font-mono focus:outline-none focus:border-sky-400">
                         </div>
                         <div>
                             <label class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Longitude</label>
-                            <input type="text" id="adminVenueLng" name="longitude" placeholder="e.g. 125.61619" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white font-mono focus:outline-none focus:border-sky-400">
+                            <input type="text" id="adminVenueLng" name="longitude" placeholder="e.g. 125.6161900" class="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-lg text-xs text-white font-mono focus:outline-none focus:border-sky-400">
                         </div>
-                    </div>
-                </div>
-
-                <!-- LIVE VENUE PIN PREVIEW -->
-                <div class="pt-2">
-                    <div class="flex items-center justify-between mb-2">
-                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Live Pin Verification</span>
-                        <span id="adminVenueMapLabel" class="text-[11px] font-bold text-sky-400 truncate max-w-xs">Davao City, Philippines</span>
-                    </div>
-                    <div class="w-full h-40 rounded-xl overflow-hidden border border-slate-800 bg-slate-950">
-                        <iframe id="adminVenueMapPreview"
-                                class="w-full h-full border-0"
-                                style="filter: invert(90%) hue-rotate(180deg) contrast(95%);"
-                                loading="lazy"
-                                src="<?php echo htmlspecialchars($viewData['default_map_url'], ENT_QUOTES, 'UTF-8'); ?>"></iframe>
                     </div>
                 </div>
 
@@ -131,7 +125,7 @@ include __DIR__ . '/../includes/header.php';
                             <?php echo count($viewData['venues']); ?> Locations
                         </span>
                     </div>
-                    <p class="text-xs text-slate-400 mt-1">Click any venue card to edit its maintenance status or fine-tune its Google Maps pin.</p>
+                    <p class="text-xs text-slate-400 mt-1">Click any venue card to edit its maintenance status or fine-tune its GPS pin.</p>
                 </div>
 
                 <!-- SEARCH & STATUS FILTER CONTROLS -->
@@ -153,7 +147,7 @@ include __DIR__ . '/../includes/header.php';
             <?php if (!empty($viewData['venues'])): ?>
                 <div id="venuesCardGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                     <?php foreach ($viewData['venues'] as $v): ?>
-                        <?php include __DIR__ . '/../includes/venue_card.php'; ?>
+                        <?php include 'includes/venue_card.php'; ?>
                     <?php endforeach; ?>
                 </div>
             <?php else: ?>
@@ -166,8 +160,12 @@ include __DIR__ . '/../includes/header.php';
 </div>
 
 <!-- MODALS -->
-<?php include __DIR__ . '/../includes/edit_venue_modal.php'; ?>
-<?php include __DIR__ . '/../includes/delete_venue_modal.php'; ?>
+<?php include 'includes/edit_venue_modal.php'; ?>
+<?php include 'includes/delete_venue_modal.php'; ?>
 
-<script src="assets/js/manage_venues.js?v=3"></script>
-<?php include __DIR__ . '/../includes/footer.php'; ?>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="assets/js/venue_map_picker.js?v=1"></script>
+<script src="assets/js/manage_venues.js?v=4"></script>
+<script src="assets/js/delete_event_modal.js?v=1"></script>
+<script src="assets/js/my_hosted_events.js?v=9"></script>
+<?php include 'includes/footer.php'; ?>

@@ -1,23 +1,19 @@
 /**
- * EventPulse — Venue Management Card Grid, Search/Filter, Edit & Delete Modals
+ * assets/js/manage_venues.js — Venue Card Grid, Search/Filter, Free-Roam Map Picker & Modals
  */
 
-let adminMapDebounceTimer = null;
 let editMapDebounceTimer = null;
 let activeStatusFilter = "all";
 let currentEditingVenue = null;
+let adminVenuePicker = null;
+let editVenuePicker = null;
 
 function buildMapEmbedUrl(name, address, lat, lng) {
   let query = "Davao City, Philippines";
-  if (lat && lng) {
-    query = `${lat},${lng}`;
-  } else if (name && address) {
-    query = `${name}, ${address}`;
-  } else if (address) {
-    query = address;
-  } else if (name) {
-    query = name;
-  }
+  if (lat && lng) query = `${lat},${lng}`;
+  else if (name && address) query = `${name}, ${address}`;
+  else if (address) query = address;
+  else if (name) query = name;
   return (
     "https://maps.google.com/maps?q=" +
     encodeURIComponent(query) +
@@ -25,29 +21,16 @@ function buildMapEmbedUrl(name, address, lat, lng) {
   );
 }
 
-function updateAdminVenueMapPreview() {
-  const iframe = document.getElementById("adminVenueMapPreview");
-  const label = document.getElementById("adminVenueMapLabel");
-  if (!iframe) return;
+function updateEditVenueMapPreview() {
+  const lat = parseFloat(document.getElementById("editVenueLat")?.value);
+  const lng = parseFloat(document.getElementById("editVenueLng")?.value);
 
-  const name = (document.getElementById("adminVenueName")?.value || "").trim();
-  const addr = (
-    document.getElementById("adminVenueAddress")?.value || ""
-  ).trim();
-  const lat = (document.getElementById("adminVenueLat")?.value || "").trim();
-  const lng = (document.getElementById("adminVenueLng")?.value || "").trim();
-
-  if (label) {
-    label.textContent = name || addr || "Davao City, Philippines";
+  if (editVenuePicker && !Number.isNaN(lat) && !Number.isNaN(lng)) {
+    editVenuePicker.marker.setLatLng([lat, lng]);
+    editVenuePicker.map.setView([lat, lng], 16);
+    return;
   }
 
-  clearTimeout(adminMapDebounceTimer);
-  adminMapDebounceTimer = setTimeout(() => {
-    iframe.src = buildMapEmbedUrl(name, addr, lat, lng);
-  }, 400);
-}
-
-function updateEditVenueMapPreview() {
   const iframe = document.getElementById("editVenueMapPreview");
   if (!iframe) return;
 
@@ -55,52 +38,40 @@ function updateEditVenueMapPreview() {
   const addr = (
     document.getElementById("editVenueAddress")?.value || ""
   ).trim();
-  const lat = (document.getElementById("editVenueLat")?.value || "").trim();
-  const lng = (document.getElementById("editVenueLng")?.value || "").trim();
+  const rawLat = (document.getElementById("editVenueLat")?.value || "").trim();
+  const rawLng = (document.getElementById("editVenueLng")?.value || "").trim();
 
   clearTimeout(editMapDebounceTimer);
   editMapDebounceTimer = setTimeout(() => {
-    iframe.src = buildMapEmbedUrl(name, addr, lat, lng);
+    iframe.src = buildMapEmbedUrl(name, addr, rawLat, rawLng);
   }, 350);
 }
 
 function openEditVenueModal(venue) {
   currentEditingVenue = venue;
 
-  const idInput = document.getElementById("editVenueId");
-  const nameInput = document.getElementById("editVenueName");
-  const addrInput = document.getElementById("editVenueAddress");
-  const statusSelect = document.getElementById("editVenueStatus");
-  const capInput = document.getElementById("editVenueCapacity");
-  const contactInput = document.getElementById("editVenueContact");
-  const latInput = document.getElementById("editVenueLat");
-  const lngInput = document.getElementById("editVenueLng");
-  const iframe = document.getElementById("editVenueMapPreview");
+  const fields = {
+    editVenueId: venue.venue_id || "",
+    editVenueName: venue.name || "",
+    editVenueAddress: venue.clean_address || "",
+    editVenueStatus: String(venue.is_active ?? 1),
+    editVenueCapacity: venue.capacity || 300,
+    editVenueContact: venue.contact_number || "",
+    editVenueLat: venue.lat || "",
+    editVenueLng: venue.lng || "",
+  };
+
+  Object.entries(fields).forEach(([id, val]) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  });
+
   const switchDeleteBtn = document.getElementById("modalSwitchToDeleteBtn");
-
-  if (idInput) idInput.value = venue.venue_id || "";
-  if (nameInput) nameInput.value = venue.name || "";
-  if (addrInput) addrInput.value = venue.clean_address || "";
-  if (statusSelect) statusSelect.value = String(venue.is_active ?? 1);
-  if (capInput) capInput.value = venue.capacity || 300;
-  if (contactInput) contactInput.value = venue.contact_number || "";
-  if (latInput) latInput.value = venue.lat || "";
-  if (lngInput) lngInput.value = venue.lng || "";
-
   if (switchDeleteBtn) {
     switchDeleteBtn.onclick = () => {
       closeModal("editVenueModal");
       openDeleteVenueModal(venue);
     };
-  }
-
-  if (iframe) {
-    iframe.src = buildMapEmbedUrl(
-      venue.name || "",
-      venue.clean_address || "",
-      venue.lat || "",
-      venue.lng || "",
-    );
   }
 
   if (typeof openModal === "function") {
@@ -110,6 +81,39 @@ function openEditVenueModal(venue) {
     if (modal) {
       modal.classList.remove("hidden");
       modal.classList.add("flex");
+    }
+  }
+
+  // Sync interactive Leaflet pin or fallback iframe after modal becomes visible
+  const lat = parseFloat(venue.lat);
+  const lng = parseFloat(venue.lng);
+  if (
+    document.getElementById("editVenueMap") &&
+    typeof initVenueMapPicker === "function"
+  ) {
+    if (!editVenuePicker) {
+      editVenuePicker = initVenueMapPicker({
+        mapId: "editVenueMap",
+        latInputId: "editVenueLat",
+        lngInputId: "editVenueLng",
+        addressInputId: "editVenueAddress",
+        defaultLat: !Number.isNaN(lat) ? lat : 7.0731,
+        defaultLng: !Number.isNaN(lng) ? lng : 125.6128,
+      });
+    } else if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
+      editVenuePicker.marker.setLatLng([lat, lng]);
+      editVenuePicker.map.setView([lat, lng], 16);
+    }
+    setTimeout(() => editVenuePicker?.map.invalidateSize(), 60);
+  } else {
+    const iframe = document.getElementById("editVenueMapPreview");
+    if (iframe) {
+      iframe.src = buildMapEmbedUrl(
+        venue.name || "",
+        venue.clean_address || "",
+        venue.lat || "",
+        venue.lng || "",
+      );
     }
   }
 }
@@ -156,11 +160,9 @@ function applyVenueCardFilters() {
   document.querySelectorAll(".venue-card").forEach((card) => {
     const haystack = card.dataset.search || "";
     const status = card.dataset.status || "active";
-
     const matchesSearch = !searchVal || haystack.includes(searchVal);
     const matchesStatus =
       activeStatusFilter === "all" || status === activeStatusFilter;
-
     card.classList.toggle("hidden", !(matchesSearch && matchesStatus));
   });
 }
@@ -182,23 +184,33 @@ function filterVenueCards(status, btn) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  [
-    "adminVenueName",
-    "adminVenueAddress",
-    "adminVenueLat",
-    "adminVenueLng",
-  ].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener("input", updateAdminVenueMapPreview);
+  if (typeof initVenueMapPicker === "function") {
+    adminVenuePicker = initVenueMapPicker({
+      mapId: "adminVenueMap",
+      latInputId: "adminVenueLat",
+      lngInputId: "adminVenueLng",
+      addressInputId: "adminVenueAddress",
+    });
+  }
+
+  ["adminVenueLat", "adminVenueLng"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", () => {
+      const lat = parseFloat(document.getElementById("adminVenueLat")?.value);
+      const lng = parseFloat(document.getElementById("adminVenueLng")?.value);
+      if (adminVenuePicker && !Number.isNaN(lat) && !Number.isNaN(lng)) {
+        adminVenuePicker.marker.setLatLng([lat, lng]);
+        adminVenuePicker.map.setView([lat, lng], 16);
+      }
+    });
   });
 
   ["editVenueLat", "editVenueLng"].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) el.addEventListener("input", updateEditVenueMapPreview);
+    document
+      .getElementById(id)
+      ?.addEventListener("input", updateEditVenueMapPreview);
   });
 
-  const searchInput = document.getElementById("venueSearchInput");
-  if (searchInput) {
-    searchInput.addEventListener("input", applyVenueCardFilters);
-  }
+  document
+    .getElementById("venueSearchInput")
+    ?.addEventListener("input", applyVenueCardFilters);
 });
