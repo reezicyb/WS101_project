@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 01, 2026 at 11:44 AM
+-- Generation Time: Dec 02, 2026 at 03:54 PM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.5.12
 
@@ -70,10 +70,11 @@ CREATE TABLE `payment` (
 
 INSERT INTO `payment` (`payment_id`, `registration_id`, `ticket_type_id`, `payment_date`, `payment_method`, `payment_status`) VALUES
 (1, 1, 6, '2026-12-01 10:14:21', 'PayPal', 'completed'),
-(2, 2, 2, '2026-12-01 10:26:16', 'GCash', 'completed'),
+(2, 2, 2, '2026-12-01 10:26:16', 'GCash', 'cancelled'),
 (3, 3, 5, '2026-12-01 10:34:03', 'Credit Card', 'completed'),
 (4, 4, 1, '2026-12-01 10:34:17', 'Free Claim', 'completed'),
-(5, 5, 7, '2026-12-01 10:34:24', 'Free Claim', 'completed');
+(5, 5, 7, '2026-12-01 10:34:24', 'Free Claim', 'completed'),
+(6, 6, 3, '2026-12-02 14:33:57', 'GCash', 'completed');
 
 -- --------------------------------------------------------
 
@@ -96,10 +97,11 @@ CREATE TABLE `registration` (
 
 INSERT INTO `registration` (`registration_id`, `user_id`, `ticket_type_id`, `registration_date`, `status`, `total_amount`) VALUES
 (1, 2, 6, '2026-12-01 10:14:21', 'confirmed', 1500.00),
-(2, 2, 2, '2026-12-01 10:26:16', 'confirmed', 750.00),
+(2, 2, 2, '2026-12-01 10:26:16', 'cancelled', 750.00),
 (3, 3, 5, '2026-12-01 10:34:03', 'confirmed', 500.00),
 (4, 3, 1, '2026-12-01 10:34:17', 'confirmed', 0.00),
-(5, 3, 7, '2026-12-01 10:34:24', 'confirmed', 0.00);
+(5, 3, 7, '2026-12-01 10:34:24', 'confirmed', 0.00),
+(6, 2, 3, '2026-12-02 14:33:57', 'confirmed', 2500.00);
 
 -- --------------------------------------------------------
 
@@ -122,8 +124,8 @@ CREATE TABLE `ticket_type` (
 
 INSERT INTO `ticket_type` (`ticket_type_id`, `event_id`, `name`, `price`, `total_quantity`, `available_quantity`) VALUES
 (1, 1, 'Free Admission', 0.00, 2000, 1999),
-(2, 1, 'Standard General', 750.00, 2500, 2499),
-(3, 1, 'VIP', 2500.00, 500, 500),
+(2, 1, 'Standard General', 750.00, 2500, 2500),
+(3, 1, 'VIP', 2500.00, 500, 499),
 (4, 2, 'Free Admission', 0.00, 2500, 2500),
 (5, 2, 'Standard General', 500.00, 1600, 1599),
 (6, 2, 'VIP', 1500.00, 400, 399),
@@ -249,13 +251,13 @@ ALTER TABLE `event`
 -- AUTO_INCREMENT for table `payment`
 --
 ALTER TABLE `payment`
-  MODIFY `payment_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `payment_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `registration`
 --
 ALTER TABLE `registration`
-  MODIFY `registration_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
+  MODIFY `registration_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
 -- AUTO_INCREMENT for table `ticket_type`

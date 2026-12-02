@@ -1,5 +1,4 @@
 <?php
-// Database connection configuration template
 $host = "localhost";
 $user = "root";
 $pass = "";
@@ -9,5 +8,17 @@ $conn = new mysqli($host, $user, $pass, $dbname);
 
 if ($conn->connect_error) {
     die("Database Connection Failed: " . $conn->connect_error);
+}
+
+/**
+ * Converts a sequential database ID into a consistent, randomized 6-digit reference number.
+ * Example: formatRefCode('REG', 1) -> "330788"
+ */
+if (!function_exists('formatRefCode')) {
+    function formatRefCode(string $prefix, int $id): string
+    {
+        $hash   = abs(crc32("EventPulse_{$prefix}_{$id}"));
+        return str_pad((string)(($hash % 900000) + 100000), 6, '0', STR_PAD_LEFT);
+    }
 }
 ?>

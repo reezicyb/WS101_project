@@ -1,6 +1,5 @@
 <?php
 // includes/event_card.php — Pure UI Component
-/** @var array $card */
 if (empty($card) || !is_array($card)) return;
 
 $eventId = intval($card['event_id'] ?? 0);
@@ -111,7 +110,7 @@ $eventId = intval($card['event_id'] ?? 0);
                 </a>
             <?php else: ?>
                 <button type="button"
-                        onclick="event.stopPropagation();"
+                        onclick="event.stopPropagation(); const m = document.getElementById('loginModal'); if (m) { m.classList.remove('hidden'); } else { document.querySelector('[data-open-login], #openLoginModalBtn')?.click(); }"
                         class="card-reserve-action card-login-trigger flex items-center justify-center gap-2 w-full bg-gradient-to-r from-blue-600 to-sky-600 hover:from-blue-500 hover:to-sky-500 text-white py-3 rounded-xl font-bold text-xs uppercase tracking-wider transition-all duration-200 shadow-lg shadow-blue-600/20">
                     <span>Reserve Tickets</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
