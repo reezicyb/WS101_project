@@ -156,6 +156,20 @@ document.addEventListener("DOMContentLoaded", () => {
     el.style.transitionDelay = `${Math.min((idx % 6) * 65, 325)}ms`;
   });
 
+  const syncScrollReveals = () => {
+    const p = Math.min(Math.max(window.scrollY / (hero.offsetHeight || 700), 0), 1);
+    hero.style.setProperty("--scroll-p", p.toFixed(3));
+    heroTargets.forEach((el) => el.classList.toggle("ep-hero-away", p > 0.35));
+
+    const triggerY = window.innerHeight * 0.92;
+    revealEls.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < triggerY && rect.bottom > 0) {
+        el.classList.add("ep-in-view");
+      }
+    });
+  };
+
   if ("IntersectionObserver" in window && revealEls.length) {
     const obs = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.target.classList.toggle("ep-in-view", e.isIntersecting)),
@@ -169,12 +183,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(() => {
-      const p = Math.min(Math.max(window.scrollY / (hero.offsetHeight || 700), 0), 1);
-      hero.style.setProperty("--scroll-p", p.toFixed(3));
-      heroTargets.forEach((el) => el.classList.toggle("ep-hero-away", p > 0.35));
+      syncScrollReveals();
       ticking = false;
     });
   }, { passive: true });
+  syncScrollReveals();
 
   // 7. Custom Slow Cinematic Section Glide (Hero <-> Discover Events)
   const discoverSection = document.getElementById("discoverEventsSection");
@@ -199,6 +212,7 @@ document.addEventListener("DOMContentLoaded", () => {
       else {
         htmlEl.style.scrollBehavior = prevBehavior;
         if (targetY === 0) heroTargets.forEach((el) => el.classList.remove("ep-hero-away"));
+        syncScrollReveals();
         if (hash) {
           history.replaceState(null, "", hash);
           if (typeof syncGuestNavPill === "function") syncGuestNavPill(hash);
@@ -237,5 +251,15 @@ document.addEventListener("DOMContentLoaded", () => {
     window.addEventListener("wheel", (e) => handleSnap(e.deltaY, () => e.preventDefault()), { passive: false });
     window.addEventListener("touchstart", (e) => { touchStartY = e.touches[0].clientY; }, { passive: true });
     window.addEventListener("touchmove", (e) => handleSnap(touchStartY - e.touches[0].clientY, () => e.preventDefault()), { passive: false });
+    window.addEventListener("keydown", (e) => {
+      const active = document.activeElement;
+      const tag = active?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || active?.isContentEditable) return;
+      if (e.key === "ArrowDown") {
+        handleSnap(40, () => e.preventDefault());
+      } else if (e.key === "ArrowUp") {
+        handleSnap(-40, () => e.preventDefault());
+      }
+    });
   }
 });
