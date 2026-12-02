@@ -133,8 +133,7 @@ $active_count = intval($viewData['active_count'] ?? 0);
 
             <!-- Interactive 3D Depth & Tilt Stage -->
             <div id="hero3dStage"
-                 style="transform: rotateY(-11deg) rotateX(7deg); transform-style: preserve-3d;"
-                 class="relative w-full max-w-sm transition-transform duration-200 ease-out">
+                 class="ep-preserve-3d relative w-full max-w-sm transition-transform duration-200 ease-out">
                 
                 <!-- Flip Radial Pulse Shockwave -->
                 <div id="hero3dShockwave"
