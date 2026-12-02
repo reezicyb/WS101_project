@@ -254,5 +254,5 @@ include 'includes/header.php';
 
 <?php include 'includes/ticket_pass_modal.php'; ?>
 
-<script src="assets/js/my_registration.js?v=2"></script>
+<script src="assets/js/my_registration.js?v=5"></script>
 <?php include 'includes/footer.php'; ?>

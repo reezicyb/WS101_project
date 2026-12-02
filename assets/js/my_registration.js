@@ -1,3 +1,85 @@
+/**
+ * EventPulse — My Registrations Controller
+ */
+
+let currentTicketStatusFilter = "all";
+
+function applyTicketFilters() {
+  const searchInput = document.getElementById("ticketSearchInput");
+  const query = (searchInput ? searchInput.value : "").trim().toLowerCase();
+  const rows = document.querySelectorAll(".ticket-booking-row");
+  const countBadge = document.getElementById("visibleTicketCount");
+
+  let visibleCount = 0;
+
+  rows.forEach((row) => {
+    const rowStatus = (row.getAttribute("data-status") || "").toLowerCase();
+    const rowSearch = (row.getAttribute("data-search") || "").toLowerCase();
+
+    const matchesStatus =
+      currentTicketStatusFilter === "all" ||
+      rowStatus === currentTicketStatusFilter;
+    const matchesSearch = query === "" || rowSearch.includes(query);
+
+    if (matchesStatus && matchesSearch) {
+      row.classList.remove("hidden");
+      visibleCount++;
+    } else {
+      row.classList.add("hidden");
+    }
+  });
+
+  if (countBadge) {
+    countBadge.textContent = `${visibleCount} ${
+      visibleCount === 1 ? "Registration" : "Registrations"
+    }`;
+  }
+}
+
+function filterTicketRows(status, activeBtn) {
+  currentTicketStatusFilter = status;
+
+  document.querySelectorAll(".ticket-filter-btn").forEach((btn) => {
+    btn.classList.remove(
+      "bg-sky-500/20",
+      "text-sky-300",
+      "border",
+      "border-sky-500/30",
+    );
+    btn.classList.add("text-slate-400");
+  });
+
+  if (activeBtn) {
+    activeBtn.classList.remove("text-slate-400");
+    activeBtn.classList.add(
+      "bg-sky-500/20",
+      "text-sky-300",
+      "border",
+      "border-sky-500/30",
+    );
+  }
+
+  applyTicketFilters();
+}
+
+function openTicketCancelModal(cancelUrl, eventTitle) {
+  const modal = document.getElementById("cancelTicketModal");
+  const titleEl = document.getElementById("cancelTicketEventName");
+  const confirmBtn = document.getElementById("confirmTicketCancelBtn");
+
+  if (!modal || !confirmBtn) return;
+
+  if (titleEl) {
+    titleEl.textContent = eventTitle || "";
+  }
+  confirmBtn.setAttribute("href", cancelUrl);
+  modal.classList.remove("hidden");
+}
+
+function closeTicketCancelModal() {
+  document.getElementById("cancelTicketModal")?.classList.add("hidden");
+}
+
 function copyTicketRef(refCode, btnEl) {
   if (navigator.clipboard) {
     navigator.clipboard.writeText(`#${refCode}`);
@@ -72,8 +154,25 @@ function closeTicketPassModal() {
   document.getElementById("ticketPassModal")?.classList.add("hidden");
 }
 
+document.addEventListener("DOMContentLoaded", () => {
+  const searchInput = document.getElementById("ticketSearchInput");
+  if (searchInput) {
+    searchInput.addEventListener("input", applyTicketFilters);
+  }
+
+  const cancelModal = document.getElementById("cancelTicketModal");
+  if (cancelModal) {
+    cancelModal.addEventListener("click", (e) => {
+      if (e.target === cancelModal) {
+        closeTicketCancelModal();
+      }
+    });
+  }
+});
+
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     closeTicketPassModal();
+    closeTicketCancelModal();
   }
 });

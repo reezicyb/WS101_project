@@ -6,6 +6,13 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+if (!function_exists('formatRefCode')) {
+    function formatRefCode(string $prefix, int $id): string
+    {
+        return strtoupper($prefix) . '-' . str_pad((string)max(0, $id), 6, '0', STR_PAD_LEFT);
+    }
+}
+
 // Access Control Guard
 if (!isset($_SESSION['user_id'])) {
     header("Location: index.php?show_login=1");
@@ -13,6 +20,18 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 $user_id = intval($_SESSION['user_id']);
+
+// Detect whether `event` uses `date_time` or `event_date` + `event_time`
+$eventDateSelect = "NULL AS event_date_time";
+$colCheck = $conn->query("SHOW COLUMNS FROM `event` LIKE 'date_time'");
+if ($colCheck && $colCheck->num_rows > 0) {
+    $eventDateSelect = "e.date_time AS event_date_time";
+} else {
+    $dateColCheck = $conn->query("SHOW COLUMNS FROM `event` LIKE 'event_date'");
+    if ($dateColCheck && $dateColCheck->num_rows > 0) {
+        $eventDateSelect = "CONCAT(e.event_date, ' ', COALESCE(e.event_time, '00:00:00')) AS event_date_time";
+    }
+}
 
 // Fetch User Registrations with Event, Venue & Payment Details
 $sql = "
@@ -24,7 +43,7 @@ $sql = "
         t.name AS ticket_name,
         e.event_id,
         e.title AS event_title,
-        e.date_time AS event_date_time,
+        {$eventDateSelect},
         v.name AS venue_name,
         p.payment_method,
         p.payment_status
@@ -38,6 +57,9 @@ $sql = "
 ";
 
 $stmt = $conn->prepare($sql);
+if (!$stmt) {
+    die("Query preparation failed: " . $conn->error);
+}
 $stmt->bind_param("i", $user_id);
 $stmt->execute();
 $result = $stmt->get_result();
